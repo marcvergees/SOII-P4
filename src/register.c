@@ -89,8 +89,13 @@ Register *read_catalogo(FILE *catalogo, int *total_registres) {
           }
           reg->id = (int)id_val;
         } else if (count == 1) { // Camp 1: CODI_EOI
-          strncpy(reg->codi_eoi, start, sizeof(reg->codi_eoi) - 1);
-          reg->codi_eoi[sizeof(reg->codi_eoi) - 1] = '\0';
+          if (strlen(start) >= sizeof(reg->codi_eoi)) { // Evita truncar el camp en silenci
+            fprintf(stderr, "Error a la línia %d: CODI_EOI massa llarg (màx. %zu caràcters)\n",
+                    num_linea, sizeof(reg->codi_eoi) - 1);
+            free_registers(registres);
+            return NULL;
+          }
+          strcpy(reg->codi_eoi, start); // Hi cap sencer (comprovat a dalt)
         } else if (count == 3) { // Camp 3: MAGNITUD
           char *endptr;
           long mag_val = strtol(start, &endptr, 10); // Conversió estricta de la magnitud
@@ -107,8 +112,13 @@ Register *read_catalogo(FILE *catalogo, int *total_registres) {
     }
 
     if (count < LIMIT_LINE_CATALOGO && count == 5) { // Processa l'últim camp (UNIDAD)
-      strncpy(reg->unidad, start, sizeof(reg->unidad) - 1);
-      reg->unidad[sizeof(reg->unidad) - 1] = '\0';
+      if (strlen(start) >= sizeof(reg->unidad)) { // Evita truncar el camp en silenci
+        fprintf(stderr, "Error a la línia %d: UNIDAD massa llarga (màx. %zu caràcters)\n",
+                num_linea, sizeof(reg->unidad) - 1);
+        free_registers(registres);
+        return NULL;
+      }
+      strcpy(reg->unidad, start); // Hi cap sencera (comprovat a dalt)
     }
     count++;
 
