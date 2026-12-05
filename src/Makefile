@@ -22,7 +22,7 @@ paralelo: $(PARALELO_OBJS)
 
 # Dependències de capçaleres
 secuencial.o: secuencial.c register.h measures.h utils.h
-paralelo.o: paralelo.c register.h measures.h
+paralelo.o: paralelo.c register.h measures.h utils.h
 register.o: register.c register.h utils.h
 measures.o: measures.c measures.h register.h utils.h
 utils.o: utils.c utils.h

@@ -29,4 +29,10 @@ int line_too_long(FILE *f, const char *line, size_t size);
  */
 int is_plain_number(const char *s);
 
+/**
+ * Converteix una cadena a enter positiu representable en int.
+ * Retorna 0 si és vàlid, o -1 en cas contrari.
+ */
+int parse_positive_int(const char *s, int *out);
+
 #endif // UTILS_H

@@ -1,12 +1,23 @@
 #include "measures.h"
 #include "register.h"
+#include "utils.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 int main(int argc, char **argv) {
-  if (argc != 5) { // Valida exactament 2 arguments (catàleg i mesures)
+  if (argc != 5) { // Valida exactament 4 arguments (catàleg, mesures, H, N)
     fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N>\n", argv[0]);
+    exit(EXIT_FAILURE);
+  }
+
+  int H, N;
+  if (parse_positive_int(argv[3], &H) != 0 ||
+      parse_positive_int(argv[4], &N) != 0) {
+    fprintf(stderr,
+            "Error: H i N han de ser enters positius.\nÚs: %s <catalogo> "
+            "<dataset> <H> <N>\n",
+            argv[0]);
     exit(EXIT_FAILURE);
   }
 
@@ -34,17 +45,34 @@ int main(int argc, char **argv) {
     exit(EXIT_FAILURE);
   }
 
-  if (read_header(dataset) != 0)
-    return -1;
+  if (read_header(dataset) != 0) {
+    fclose(dataset);
+    free_registers(registres);
+    exit(EXIT_FAILURE);
+  }
 
-  int H = atoi(argv[3]);
-  int N = atoi(argv[4]);
+  ThreadArgs args = {
+      .dataset = dataset,
+      .registres = registres,
+      .total_registres = total_registres,
+      .N = N,
+  };
 
   pthread_t ntid[H];
 
+  int created = 0;
   for (int i = 0; i < H; i++) {
-    pthread_create(&ntid[i], NULL, read_measures_parallel,
-                   &(ThreadArgs){dataset, registres, total_registres, N});
+    int rc = pthread_create(&ntid[i], NULL, read_measures_parallel, &args);
+    if (rc != 0) {
+      fprintf(stderr, "Error creant el fil %d\n", i);
+      for (int j = 0; j < created; j++) {
+        pthread_join(ntid[j], NULL);
+      }
+      fclose(dataset);
+      free_registers(registres);
+      exit(EXIT_FAILURE);
+    }
+    created++;
   }
 
   for (int i = 0; i < H; i++) {

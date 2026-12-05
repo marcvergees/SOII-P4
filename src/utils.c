@@ -1,5 +1,7 @@
 #include "utils.h"
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,4 +49,18 @@ int is_plain_number(const char *s) {
   if (s[0] == '-') s++;                        // Signe negatiu opcional
   if (!isdigit((unsigned char)s[0])) return 0; // Ha de començar per dígit
   return strpbrk(s, "xX") == NULL;             // Rebutja hexadecimal ("0x1A")
+}
+
+int parse_positive_int(const char *s, int *out) {
+  if (!s || !isdigit((unsigned char)s[0]))
+    return -1;
+  char *endptr;
+  errno = 0;
+  long val = strtol(s, &endptr, 10);
+  if (errno == ERANGE || endptr == s || *endptr != '\0' || val <= 0 ||
+      val > INT_MAX) {
+    return -1;
+  }
+  *out = (int)val;
+  return 0;
 }

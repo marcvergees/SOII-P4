@@ -7,7 +7,8 @@
 typedef struct Measure {
   int id;
   char *date;
-  double *measures[24]; // H01, H02, ..., H24 (NULL = mesura absent)
+  double values[24]; // H01, H02, ..., H24
+  int present[24];   // 1 = mesura present, 0 = mesura absent
 } Measure;
 
 typedef struct ThreadArgs {
@@ -21,8 +22,7 @@ typedef struct ThreadArgs {
  * Analitza una línia del fitxer de mesures i retorna una estructura Measure.
  * En cas d'error de format o de rang, informa per stderr i retorna id = -1.
  */
-Measure read_measure(char *line, int total_registres, FILE *dataset,
-                     int num_linea);
+Measure read_measure(char *line, int total_registres, int num_linea);
 
 /**
  * Actualitza les estadístiques del registre corresponent amb les 24 mesures
