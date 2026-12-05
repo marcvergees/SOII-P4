@@ -2,21 +2,27 @@ CC = gcc
 CFLAGS = -Wall -Wextra -O2 -std=gnu11
 
 # Mòduls auxiliars
-OBJS = secuencial.o register.o measures.o utils.o
+COMMON_OBJS = register.o measures.o utils.o
+SECUENCIAL_OBJS = secuencial.o $(COMMON_OBJS)
+PARALELO_OBJS = paralelo.o $(COMMON_OBJS)
 
 .PHONY: all debug clean run
 
 # Objectiu principal (all): compila amb -Wall -Wextra -O2 -std=gnu11
-all: secuencial
+all: secuencial paralelo
 
-secuencial: $(OBJS)
+secuencial: $(SECUENCIAL_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
+
+paralelo: $(PARALELO_OBJS)
+	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Dependències de capçaleres
 secuencial.o: secuencial.c register.h measures.h utils.h
+paralelo.o: paralelo.c register.h measures.h
 register.o: register.c register.h utils.h
 measures.o: measures.c measures.h register.h utils.h
 utils.o: utils.c utils.h
@@ -33,4 +39,4 @@ run: secuencial
 
 # Neteja de binaris i fitxers objecte
 clean:
-	rm -f *.o secuencial
+	rm -f *.o secuencial paralelo

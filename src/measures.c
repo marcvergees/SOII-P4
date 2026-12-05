@@ -2,16 +2,22 @@
 #include "utils.h"
 #include <errno.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+int num_linea = 1;
+pthread_mutex_t read_mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_mutex_t process_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 /**
  * Converteix un camp horari a double. Retorna 0 si el camp és un número
  * finit complet, o -1 si la conversió no consumeix tot el camp o no és finit.
  */
 static int parse_value(const char *field, double *out) {
-  if (!is_plain_number(field)) return -1; // Format numèric estricte (sense espais, '+' ni hexadecimal)
+  if (!is_plain_number(field))
+    return -1; // Format numèric estricte (sense espais, '+' ni hexadecimal)
   char *endptr;
   errno = 0;
   double val = strtod(field, &endptr); // Conversió estricta a double finit
@@ -21,138 +27,243 @@ static int parse_value(const char *field, double *out) {
   return 0;
 }
 
-int read_measures(FILE *dataset, Register *registres, int total_registres) {
-  char line[MAX_LINE];
-
-  if (fgets(line, sizeof(line), dataset) == NULL) { // Descarta capçalera o detecta fitxer buit
-    fprintf(stderr, "Error a la línia 1: fitxer de mesures buit\n");
-    return -1;
+Measure read_measure(char *line, int total_registres, FILE *dataset,
+                     int num_linea) {
+  struct Measure measure;
+  measure.id = -1;
+  measure.date = NULL;
+  double values[24];
+  for (int i = 0; i < 24; i++) {
+    measure.measures[i] = NULL; // Inicialitza hores com a absents
   }
-  if (line_too_long(dataset, line, sizeof(line))) { // Valida límit de 511 bytes a la capçalera
-    fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
-    return -1;
-  }
-
-  int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
-  while (fgets(line, sizeof(line), dataset) != NULL) {
-    num_linea++;
-    if (line_too_long(dataset, line, sizeof(line))) { // Comprova que la línia no superi 511 bytes
-      fprintf(stderr, "Error a la línia %d: línia massa llarga (supera 511 bytes)\n", num_linea);
-      return -1;
-    }
-
-    line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
-
-    struct Measure measure;
+  if (line_too_long(
+          dataset, line,
+          sizeof(line))) { // Comprova que la línia no superi 511 bytes
+    fprintf(stderr,
+            "Error a la línia %d: línia massa llarga (supera 511 bytes)\n",
+            num_linea);
     measure.id = -1;
-    measure.date = NULL;
-    double values[24];
-    for (int i = 0; i < 24; i++) {
-      measure.measures[i] = NULL; // Inicialitza hores com a absents
-    }
+    return measure;
+  }
 
-    int count = 0;
-    char *start = line;
-    char *comma;
+  line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
 
-    while ((comma = strchr(start, ',')) != NULL) { // Separa camps delimitats per coma
-      *comma = '\0'; // Marca final del camp actual
-      if (count < LIMIT_LINE_DATASET) {
-        if (count == 0) { // Camp 0: ID
-          char *endptr;
-          long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
-          if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
-            fprintf(stderr, "Error a la línia %d: ID no enter '%s'\n", num_linea, start);
-            return -1;
-          }
-          if (id_val < 0 || id_val >= total_registres) { // Valida rang de l'ID respecte al catàleg
-            fprintf(stderr, "Error a la línia %d: ID %ld fora de rang del catàleg\n",
-                    num_linea, id_val);
-            return -1;
-          }
-          measure.id = (int)id_val;
-        } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
-          measure.date = start;
-        } else { // Camps 2 a 24: Hores H01 a H23
-          int idx = count - 2;
-          if (start[0] != '\0') {
-            if (parse_value(start, &values[idx]) != 0) {
-              fprintf(stderr, "Error a la línia %d: valor no vàlid '%s'\n", num_linea, start);
-              return -1;
-            }
-            measure.measures[idx] = &values[idx]; // Apunta al valor numèric present
-          } // Camp buit: es queda a NULL (mesura absent)
+  int count = 0;
+  char *start = line;
+  char *comma;
+
+  while ((comma = strchr(start, ',')) !=
+         NULL) {   // Separa camps delimitats per coma
+    *comma = '\0'; // Marca final del camp actual
+    if (count < LIMIT_LINE_DATASET) {
+      if (count == 0) { // Camp 0: ID
+        char *endptr;
+        long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
+        if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
+          fprintf(stderr, "Error a la línia %d: ID no enter '%s'\n", num_linea,
+                  start);
+          measure.id = -1;
+          return measure;
         }
-      }
-      count++;
-      start = comma + 1; // Avança al següent token
-    }
-
-    if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
-      int idx = count - 2;
-      if (start[0] != '\0') {
-        if (parse_value(start, &values[idx]) != 0) {
-          fprintf(stderr, "Error a la línia %d: valor no vàlid '%s'\n", num_linea, start);
-          return -1;
+        if (id_val < 0 ||
+            id_val >=
+                total_registres) { // Valida rang de l'ID respecte al catàleg
+          fprintf(stderr,
+                  "Error a la línia %d: ID %ld fora de rang del catàleg\n",
+                  num_linea, id_val);
+          measure.id = -1;
+          return measure;
         }
-        measure.measures[idx] = &values[idx];
+        measure.id = (int)id_val;
+      } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
+        measure.date = start;
+      } else { // Camps 2 a 24: Hores H01 a H23
+        int idx = count - 2;
+        if (start[0] != '\0') {
+          if (parse_value(start, &values[idx]) != 0) {
+            fprintf(stderr, "Error a la línia %d: valor no vàlid '%s'\n",
+                    num_linea, start);
+            measure.id = -1;
+            return measure;
+          }
+          measure.measures[idx] =
+              &values[idx]; // Apunta al valor numèric present
+        } // Camp buit: es queda a NULL (mesura absent)
       }
     }
     count++;
+    start = comma + 1; // Avança al següent token
+  }
 
-    if (count != LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
-      fprintf(stderr, "Error a la línia %d: s'esperaven %d camps, trobats %d\n",
-              num_linea, LIMIT_LINE_DATASET, count);
-      return -1;
+  if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
+    int idx = count - 2;
+    if (start[0] != '\0') {
+      if (parse_value(start, &values[idx]) != 0) {
+        fprintf(stderr, "Error a la línia %d: valor no vàlid '%s'\n", num_linea,
+                start);
+        measure.id = -1;
+        return measure;
+      }
+      measure.measures[idx] = &values[idx];
     }
+  }
+  count++;
 
-    if (!is_valid_date(measure.date)) { // Valida calendari i format AAAA-MM-DD
-      fprintf(stderr,
-              "Error a la línia %d: format de data incorrecte '%s' (s'esperava AAAA-MM-DD)\n",
-              num_linea, measure.date);
-      return -1;
-    }
+  if (count !=
+      LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
+    fprintf(stderr, "Error a la línia %d: s'esperaven %d camps, trobats %d\n",
+            num_linea, LIMIT_LINE_DATASET, count);
+    measure.id = -1;
+    return measure;
+  }
 
-    Register *reg = &registres[measure.id]; // Accés directe: el catàleg garanteix registres[id].id == id
+  if (!is_valid_date(measure.date)) { // Valida calendari i format AAAA-MM-DD
+    fprintf(stderr,
+            "Error a la línia %d: format de data incorrecte '%s' (s'esperava "
+            "AAAA-MM-DD)\n",
+            num_linea, measure.date);
+    measure.id = -1;
+    return measure;
+  }
 
-    for (int i = 0; i < 24; i++) {
-      if (measure.measures[i] != NULL) {
-        double val = *measure.measures[i];
-        int hora = i + 1; // Hora de 1 a 24
+  return measure;
+}
 
-        // La data ja s'ha validat (10 caràcters), així que cap a DATE_LEN amb el '\0'
-        if (reg->presents == 0) { // Inicialitza amb la primera mesura vàlida
+void process_measure(Measure measure, Register *registres) {
+  Register *reg = &registres[measure.id]; // Accés directe: el catàleg
+                                          // garanteix registres[id].id == id
+
+  for (int i = 0; i < 24; i++) {
+    if (measure.measures[i] != NULL) {
+      double val = *measure.measures[i];
+      int hora = i + 1; // Hora de 1 a 24
+
+      // La data ja s'ha validat (10 caràcters), així que cap a DATE_LEN amb
+      // el '\0'
+      if (reg->presents == 0) { // Inicialitza amb la primera mesura vàlida
+        reg->min = val;
+        memcpy(reg->fecha_min, measure.date, DATE_LEN);
+        reg->hora_min = hora;
+
+        reg->max = val;
+        memcpy(reg->fecha_max, measure.date, DATE_LEN);
+        reg->hora_max = hora;
+      } else {
+        int cmp_min = strcmp(measure.date,
+                             reg->fecha_min); // Desempat temporal de dates
+        if (val < reg->min ||
+            (val == reg->min &&
+             (cmp_min < 0 ||
+              (cmp_min == 0 && hora < reg->hora_min)))) { // Menor valor, data
+                                                          // antiga o hora menor
           reg->min = val;
           memcpy(reg->fecha_min, measure.date, DATE_LEN);
           reg->hora_min = hora;
+        }
 
+        int cmp_max = strcmp(measure.date,
+                             reg->fecha_max); // Desempat temporal de dates
+        if (val > reg->max ||
+            (val == reg->max &&
+             (cmp_max < 0 ||
+              (cmp_max == 0 && hora < reg->hora_max)))) { // Major valor, data
+                                                          // antiga o hora menor
           reg->max = val;
           memcpy(reg->fecha_max, measure.date, DATE_LEN);
           reg->hora_max = hora;
-        } else {
-          int cmp_min = strcmp(measure.date, reg->fecha_min); // Desempat temporal de dates
-          if (val < reg->min ||
-              (val == reg->min &&
-               (cmp_min < 0 || (cmp_min == 0 && hora < reg->hora_min)))) { // Menor valor, data antiga o hora menor
-            reg->min = val;
-            memcpy(reg->fecha_min, measure.date, DATE_LEN);
-            reg->hora_min = hora;
-          }
-
-          int cmp_max = strcmp(measure.date, reg->fecha_max); // Desempat temporal de dates
-          if (val > reg->max ||
-              (val == reg->max &&
-               (cmp_max < 0 || (cmp_max == 0 && hora < reg->hora_max)))) { // Major valor, data antiga o hora menor
-            reg->max = val;
-            memcpy(reg->fecha_max, measure.date, DATE_LEN);
-            reg->hora_max = hora;
-          }
         }
-        reg->presents++;
-      } else {
-        reg->ausents++;
       }
+      reg->presents++;
+    } else {
+      reg->ausents++;
     }
   }
+}
+
+int read_header(FILE *dataset) {
+  char line[MAX_LINE];
+
+  if (fgets(line, sizeof(line), dataset) ==
+      NULL) { // Descarta capçalera o detecta fitxer buit
+    fprintf(stderr, "Error a la línia 1: fitxer de mesures buit\n");
+    return -1;
+  }
+  if (line_too_long(dataset, line,
+                    sizeof(line))) { // Valida límit de 511 bytes a la capçalera
+    fprintf(stderr,
+            "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
+    return -1;
+  }
   return 0;
+}
+
+int read_measures(FILE *dataset, Register *registres, int total_registres) {
+  char line[MAX_LINE];
+
+  if (read_header(dataset) != 0)
+    return -1;
+
+  while (fgets(line, sizeof(line), dataset) != NULL) {
+    num_linea++;
+
+    Measure measure = read_measure(line, total_registres, dataset, num_linea);
+    if (measure.id == -1)
+      return -1;
+
+    process_measure(measure, registres);
+  }
+  return 0;
+}
+
+void *read_measures_parallel(void *arg) {
+  ThreadArgs *args = (ThreadArgs *)arg;
+  FILE *dataset = args->dataset;
+  Register *registres = args->registres;
+  int total_registres = args->total_registres;
+  int N = args->N;
+
+  // list of lines of size N:
+  char **lines = (char **)malloc(N * sizeof(char *));
+  for (int i = 0; i < N; i++) {
+    lines[i] = (char *)malloc(MAX_LINE * sizeof(char));
+  }
+
+  int read_lines = 0;
+
+  while (1) {
+    pthread_mutex_lock(&read_mutex); // lock
+    while (read_lines < N &&
+           fgets(lines[read_lines], MAX_LINE, dataset) != NULL) { // Read line
+      read_lines++;
+    }
+    pthread_mutex_unlock(&read_mutex); // unlock
+
+    if (read_lines == 0)
+      break;
+
+    for (int i = 0; i < read_lines; i++) {
+      Measure measure = read_measure(
+          lines[i], total_registres, dataset,
+          num_linea); // Read measure from line (strip line by '',
+                      // cast variables and convert to Measure struct)
+      if (measure.id == -1) {
+        for (int j = 0; j < N; j++) {
+          free(lines[j]);
+        }
+        free(lines);
+        return NULL;
+      }
+
+      pthread_mutex_lock(&process_mutex); // lock
+      process_measure(measure, registres);
+      pthread_mutex_unlock(&process_mutex); // unlock
+    }
+    read_lines = 0;
+  }
+
+  for (int i = 0; i < N; i++) {
+    free(lines[i]);
+  }
+  free(lines);
+  return NULL;
 }
