@@ -14,6 +14,7 @@ El codi està dissenyat de manera modular dividit en capçaleres (`.h`) i fitxer
 * **`measures.h` / `measures.c`**: Gestiona l'estructura `Measure`. Descarta la capçalera (`skip_header`), analitza una línia sense estat compartit (`parse_line`) i actualitza el registre d'un ID amb els mínims, màxims, desempats (per data més antiga o hora menor) i el recompte de mesures presents i absents (`update_register`).
 * **`block.h` / `block.c`**: Bloc privat de fins a N línies (`Block`): reserva (`block_alloc`), alliberament (`block_free`) i lectura de fins a N línies consecutives del fitxer (`read_block`).
 * **`results.h` / `results.c`**: Resultats compartits protegits per un mutex (`Results`): inicialització, actualització d'una fila dins la secció crítica (`results_update`), destrucció i processament d'un bloc complet (`process_block`).
+* **`monitor.h` / `monitor.c`**: Monitor del búfer circular de B blocs (`Monitor`), protegit per un mutex i dues variables de condició (`not_empty` per als consumidors i `not_full` per al productor). Ofereix inicialització (`monitor_init`), inserció (`monitor_put`), extracció (`monitor_get`), tancament (`monitor_close`) i destrucció (`monitor_destroy`). La inserció i l'extracció intercanvien punters a blocs, sense copiar les línies.
 * **`utils.h` / `utils.c`**: Constants del sistema (`MAX_LINE`, límits de camps per CSV) i funcions d'utilitat i validació: dates `AAAA-MM-DD` (`is_valid_date`), números (`parse_value`) i enters positius per als arguments (`parse_positive_int`).
 
 ---
