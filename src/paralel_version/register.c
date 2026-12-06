@@ -26,7 +26,7 @@ Register *read_catalogo(FILE *catalogo, int *total_registres) {
     fprintf(stderr, "Error a la línia 1: fitxer de catàleg buit\n");
     return NULL;
   }
-  if (line_too_long(catalogo, line, sizeof(line))) { // Valida límit de 511 bytes a la capçalera
+  if (line_too_long(line, MAX_LINE)) { // Valida límit de 511 bytes a la capçalera
     fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
     return NULL;
   }
@@ -42,7 +42,7 @@ Register *read_catalogo(FILE *catalogo, int *total_registres) {
   int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
   while (fgets(line, sizeof(line), catalogo) != NULL) {
     num_linea++;
-    if (line_too_long(catalogo, line, sizeof(line))) { // Comprova que la línia no superi 511 bytes
+    if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
       fprintf(stderr, "Error a la línia %d: línia massa llarga (supera 511 bytes)\n", num_linea);
       free_registers(registres);
       return NULL;

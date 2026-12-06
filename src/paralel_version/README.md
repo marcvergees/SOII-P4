@@ -1,7 +1,7 @@
 # Pràctica 4: Projecte de Programació Concurrent (Sistemes Operatius 2)
-## Versió Seqüencial (`secuencial`)
+## Versió Paral·lela (`paralelo`)
 
-Aquest projecte implementa la versió seqüencial per a l'anàlisi de mesures de qualitat de l'aire a les estacions de mesurament de Catalunya, a partir del catàleg d'estacions/magnituds (`catalogo.csv`) i els fitxers de mesures (`XVPCA.csv` / `XVPCA_small.csv`).
+Aquesta versió analitza les mesures de qualitat de l'aire de les estacions de Catalunya amb H fils POSIX que comparteixen la lectura del fitxer de mesures, a partir del catàleg d'estacions/magnituds (`catalogo.csv`) i els fitxers de mesures (`XVPCA.csv` / `XVPCA_small.csv`). La sortida és idèntica a la de la versió seqüencial.
 
 ---
 
@@ -9,10 +9,12 @@ Aquest projecte implementa la versió seqüencial per a l'anàlisi de mesures de
 
 El codi està dissenyat de manera modular dividit en capçaleres (`.h`) i fitxers d'implementació (`.c`):
 
-* **`secuencial.c`**: Punt d'entrada del programa (`main`). S'encarrega de validar els arguments de la línia de comandes, orquestrar la lectura del catàleg i les mesures, invocar la impressió dels resultats i alliberar tota la memòria dinàmica abans de finalitzar.
+* **`paralelo.c`**: Punt d'entrada del programa (`main`). Valida els arguments (H i N enters positius), carrega el catàleg, obre el fitxer de mesures, crea els H fils treballadors, n'espera la finalització, imprimeix els resultats i allibera tots els recursos.
 * **`register.h` / `register.c`**: Gestiona l'estructura `Register`, la càrrega dinàmica del catàleg a memòria (`read_catalogo`), la impressió dels resultats en format TSV segons l'especificació (`print_results`) i l'alliberament de la memòria (`free_registers`).
-* **`measures.h` / `measures.c`**: Gestiona l'estructura `Measure` i la lectura línia a línia del fitxer de mesures (`read_measures`). Calcula de forma acumulativa els mínims, màxims i desempats (per data més antiga o hora menor) i el recompte de mesures presents i absents per a cada ID.
-* **`utils.h` / `utils.c`**: Constants del sistema (`MAX_LINE`, límits de camps per CSV) i funcions d'utilitat i validació de dades malformades, com ara la comprovació del format estricte de dates `AAAA-MM-DD` (`is_valid_date`).
+* **`measures.h` / `measures.c`**: Gestiona l'estructura `Measure`. Descarta la capçalera (`skip_header`), analitza una línia sense estat compartit (`parse_line`) i actualitza el registre d'un ID amb els mínims, màxims, desempats (per data més antiga o hora menor) i el recompte de mesures presents i absents (`update_register`).
+* **`block.h` / `block.c`**: Bloc privat de fins a N línies (`Block`): reserva (`block_alloc`), alliberament (`block_free`) i lectura de fins a N línies consecutives del fitxer (`read_block`).
+* **`results.h` / `results.c`**: Resultats compartits protegits per un mutex (`Results`): inicialització, actualització d'una fila dins la secció crítica (`results_update`), destrucció i processament d'un bloc complet (`process_block`).
+* **`utils.h` / `utils.c`**: Constants del sistema (`MAX_LINE`, límits de camps per CSV) i funcions d'utilitat i validació: dates `AAAA-MM-DD` (`is_valid_date`), números (`parse_value`) i enters positius per als arguments (`parse_positive_int`).
 
 ---
 
@@ -21,7 +23,7 @@ El codi està dissenyat de manera modular dividit en capçaleres (`.h`) i fitxer
 El projecte disposa d'un `Makefile`:
 
 ```bash
-# Compilació estàndard optimitzada (-Wall -Wextra -O2 -std=gnu11)
+# Compilació estàndard optimitzada (-Wall -Wextra -O2 -std=gnu11 -pthread)
 make
 # o bé
 make all
@@ -37,37 +39,37 @@ make clean
 
 ### 3. Instruccions d'Execució
 
-El binari rep dos paràmetres obligatoris: el fitxer del catàleg i el fitxer de mesures.
+El binari rep quatre paràmetres obligatoris: el fitxer del catàleg, el fitxer de mesures, el nombre de fils treballadors `H` i el nombre màxim de files `N` que agafa cada fil en un accés al fitxer. `H` i `N` han de ser enters positius.
 
 ```bash
-./secuencial <catalogo.csv> <dataset.csv>
+./paralelo <catalogo.csv> <dataset.csv> <H> <N>
 ```
 
 #### Exemples d'execució:
 
-1. **Joc de proves petit (`XVPCA_small.csv`)**:
+1. **Joc de proves petit (`XVPCA_small.csv`) amb 2 fils i blocs de 10 files**:
    ```bash
-   ./secuencial catalogo.csv XVPCA_small.csv
+   ./paralelo ../catalogo.csv ../XVPCA_small.csv 2 10
    ```
    *(També es pot executar directament amb `make run`).*
 
 2. **Joc de dades complet (`XVPCA.csv`) redirigint a fitxer**:
    ```bash
-   ./secuencial catalogo.csv XVPCA.csv > resultat.tsv
+   ./paralelo ../catalogo.csv ../XVPCA.csv 4 100 > resultat.tsv
    ```
 
 ---
 
 ### 4. Proves
 
-El directori `tests/` conté fitxers mínims amb un catàleg reduït (`catalogo_mini.csv`) i un catàleg només amb capçalera (`catalogo_vacio.csv`, K = 0):
+El directori `../tests/` conté fitxers mínims amb un catàleg reduït (`catalogo_mini.csv`) i un catàleg només amb capçalera (`catalogo_vacio.csv`, K = 0):
 
-* **`validos/`**: casos correctes (una mesura, zeros, negatius, empats, hores absents, ID sense mesures, només capçalera...).
-* **`errores/`**: fitxers malformats (`m_*` de mesures, `c_*` de catàleg). El programa ha d'indicar la línia de l'error per `stderr` i acabar amb `EXIT_FAILURE`.
+* **`validos/`**: casos correctes (una mesura, zeros, negatius, empats, hores absents, ID sense mesures, només capçalera...). La sortida ha de coincidir amb la de `secuencial`.
+* **`errores/`**: fitxers malformats (`m_*` de mesures, `c_*` de catàleg). El programa informa de l'error per `stderr` (a les mesures, sense número de línia) i acaba amb `EXIT_FAILURE`.
 
 ```bash
-./secuencial tests/catalogo_mini.csv tests/validos/v_ceros.csv 
-./secuencial tests/errores/c_id_duplicado.csv tests/medidas_mini.csv; echo $?
+./paralelo ../tests/catalogo_mini.csv ../tests/validos/v_ceros.csv 2 10
+./paralelo ../tests/catalogo_mini.csv ../tests/errores/m_valor_infinito.csv 2 10; echo $?
 ```
 
 ---
