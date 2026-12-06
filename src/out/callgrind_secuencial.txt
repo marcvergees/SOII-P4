@@ -6,7 +6,7 @@ D1 cache:
 LL cache: 
 Timerange: Basic block 0 - 8874094
 Trigger: Program termination
-Profiled target:  ./secuencial catalogo.csv XVPCA_small.csv (PID 3023, part 1)
+Profiled target:  ./secuencial catalogo.csv XVPCA_small.csv (PID 3494, part 1)
 Events recorded:  Ir
 Events shown:     Ir
 Event sort order: Ir
@@ -94,6 +94,239 @@ Ir                  file:function
    18,156 ( 0.04%)  ./elf/./elf/dl-tunables.c:__GI___tunables_init'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
    17,952 ( 0.04%)  ./nptl/./nptl/alloca_cutoff.c:__libc_alloca_cutoff [/usr/lib/aarch64-linux-gnu/libc.so.6]
    16,523 ( 0.04%)  measures.c:fgets'2
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/include/aarch64-linux-gnu/bits/stdio2.h
+--------------------------------------------------------------------------------
+Ir              
+
+-- line 97 ----------------------------------------
+     .           			   const char *__restrict __format, __gnuc_va_list __ap);
+     .           extern int __vprintf_chk (int __flag, const char *__restrict __format,
+     .           			  __gnuc_va_list __ap);
+     .           
+     .           # ifdef __va_arg_pack
+     .           __fortify_function int
+     .           fprintf (FILE *__restrict __stream, const char *__restrict __fmt, ...)
+     .           {
+14,594 ( 0.03%)    return __fprintf_chk (__stream, __USE_FORTIFY_LEVEL - 1, __fmt,
+4,934,158 (11.49%)  => ./libio/./libio/iofwrite.c:fwrite (1x)
+     .           			__va_arg_pack ());
+     .           }
+     .           
+     .           __fortify_function int
+     .           printf (const char *__restrict __fmt, ...)
+     .           {
+     .             return __printf_chk (__USE_FORTIFY_LEVEL - 1, __fmt, __va_arg_pack ());
+     .           }
+-- line 113 ----------------------------------------
+-- line 258 ----------------------------------------
+     .                __wur __warnattr ("fgets called with bigger size than length "
+     .           		       "of destination buffer");
+     .           
+     .           __fortify_function __wur __fortified_attr_access (__write_only__, 1, 2) char *
+     .           fgets (char *__restrict __s, int __n, FILE *__restrict __stream)
+     .           {
+     .             size_t sz = __glibc_objsize (__s);
+     .             if (__glibc_safe_or_unknown_len (__n, sizeof (char), sz))
+25,873 ( 0.06%)      return __fgets_alias (__s, __n, __stream);
+1,006,934 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets (1x)
+1,004,808 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets'2 (1x)
+     .             if (__glibc_unsafe_len (__n, sizeof (char), sz))
+     .               return __fgets_chk_warn (__s, sz, __n, __stream);
+     .             return __fgets_chk (__s, sz, __n, __stream);
+     .           }
+     .           
+     .           extern size_t __fread_chk (void *__restrict __ptr, size_t __ptrlen,
+     .           			   size_t __size, size_t __n,
+     .           			   FILE *__restrict __stream) __wur;
+-- line 274 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: register.c
+--------------------------------------------------------------------------------
+Ir               
+
+      .           #include "register.h"
+      .           #include "utils.h"
+      .           #include <stdio.h>
+      .           #include <stdlib.h>
+      .           #include <string.h>
+      .           
+      .           void Register_init(Register *p) {
+  1,548 ( 0.00%)    p->id = -1;
+    774 ( 0.00%)    p->codi_eoi[0] = '\0';
+    774 ( 0.00%)    p->magnitud = 0;
+    774 ( 0.00%)    p->unidad[0] = '\0';
+      .             p->min = 0.0;
+    774 ( 0.00%)    p->max = 0.0;
+    774 ( 0.00%)    p->fecha_min[0] = '\0';
+    774 ( 0.00%)    p->hora_min = 0;
+    774 ( 0.00%)    p->fecha_max[0] = '\0';
+      .             p->hora_max = 0;
+    774 ( 0.00%)    p->presents = 0;
+      .             p->ausents = 0;
+      .           }
+      .           
+     12 ( 0.00%)  Register *read_catalogo(FILE *catalogo, int *total_registres) {
+      .             char line[MAX_LINE];
+      .           
+      1 ( 0.00%)    if (fgets(line, sizeof(line), catalogo) == NULL) { // Descarta capçalera o detecta fitxer buit
+      .               fprintf(stderr, "Error a la línia 1: fitxer de catàleg buit\n");
+      .               return NULL;
+      .             }
+      4 ( 0.00%)    if (line_too_long(line, MAX_LINE)) { // Valida límit de 511 bytes a la capçalera
+1,006,224 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
+      .               fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
+      .               return NULL;
+      .             }
+      .           
+      9 ( 0.00%)    int capacity = 128; // Capacitat inicial del vector dinàmic
+      .             int num_registres = 0;
+      7 ( 0.00%)    Register *registres = malloc(capacity * sizeof(Register)); // Reserva memòria per als registres
+1,006,153 ( 2.34%)  => ./malloc/./malloc/malloc.c:malloc (1x)
+      2 ( 0.00%)    if (!registres) {
+      .               perror("Error assignant memòria per al catàleg");
+      .               return NULL;
+      .             }
+      .           
+      .             int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
+    775 ( 0.00%)    while (fgets(line, sizeof(line), catalogo) != NULL) {
+      .               num_linea++;
+  5,418 ( 0.01%)      if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
+392,127,834 (912.8%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2 (774x)
+      .                 fprintf(stderr, "Error a la línia %d: línia massa llarga (supera 511 bytes)\n", num_linea);
+      .                 free_registers(registres);
+      .                 return NULL;
+      .               }
+  6,195 ( 0.01%)      line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de final de línia
+391,065,911 (910.4%)  => ./string/./string/strcspn.c:strcspn'2 (773x)
+1,005,681 ( 2.34%)  => ./string/./string/strcspn.c:strcspn (1x)
+      .           
+  2,322 ( 0.01%)      if (num_registres >= capacity) { // Duplica la capacitat si s'omple el buffer
+      9 ( 0.00%)        capacity *= 2;
+     21 ( 0.00%)        Register *tmp = realloc(registres, capacity * sizeof(Register));
+1,028,361 ( 2.39%)  => ./malloc/./malloc/malloc.c:realloc'2 (2x)
+842,674 ( 1.96%)  => ./malloc/./malloc/malloc.c:realloc (1x)
+      9 ( 0.00%)        if (!tmp) {
+842,550 ( 1.96%)  => register.c:read_catalogo'2 (1x)
+      .                   perror("Error reassignant memòria per al catàleg");
+      .                   free_registers(registres);
+      .                   return NULL;
+      .                 }
+      .                 registres = tmp;
+      .               }
+      .           
+  1,548 ( 0.00%)      Register *reg = &registres[num_registres];
+      .               Register_init(reg); // Inicialitza camps a valors per defecte
+      .           
+      .               int count = 0;
+    774 ( 0.00%)      char *start = line;
+      .               char *comma;
+      .           
+114,552 ( 0.27%)      while ((comma = strchr(start, ',')) != NULL) { // Separa camps per coma
+782,325,191 (1821.2%)  => ./stdlib/../stdlib/strtol.c:strtol'2 (1,547x)
+393,423,137 (915.9%)  => register.c:read_catalogo'2 (777x)
+390,286,443 (908.6%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 (773x)
+1,005,474 ( 2.34%)  => ./stdlib/../stdlib/strtol.c:strtol (1x)
+1,004,817 ( 2.34%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo (1x)
+125,476 ( 0.29%)  => ./string/../sysdeps/aarch64/strchr.S:index (4,644x)
+ 32,508 ( 0.08%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (1,548x)
+ 28,638 ( 0.07%)  => ./debug/./debug/memcpy_chk.c:__memcpy_chk (1,548x)
+      .                 *comma = '\0'; // Marca final del camp actual
+      .                 if (count < LIMIT_LINE_CATALOGO) {
+      .                   if (count == 0) { // Camp 0: ID
+      .                     char *endptr;
+    774 ( 0.00%)            long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
+  7,740 ( 0.02%)            if (!is_plain_number(start) || endptr == start || *endptr != '\0' || id_val < 0) {
+1,005,376 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (1x)
+      .                       fprintf(stderr, "Error a la línia %d: ID invàlid al catàleg '%s'\n", num_linea, start);
+      .                       free_registers(registres);
+      .                       return NULL;
+      .                     }
+      .                     // Els IDs han de ser únics i consecutius des de 0: la fila i-èsima ha de tenir ID i.
+      .                     // Això garanteix que registres[id] és el registre amb aquell ID.
+  1,548 ( 0.00%)            if (id_val != num_registres) {
+      .                       fprintf(stderr,
+      .                               "Error a la línia %d: ID %ld no consecutiu o duplicat al catàleg (s'esperava %d)\n",
+      .                               num_linea, id_val, num_registres);
+      .                       free_registers(registres);
+      .                       return NULL;
+      .                     }
+  1,548 ( 0.00%)            reg->id = (int)id_val;
+1,005,254 ( 2.34%)  => register.c:read_catalogo'2 (1x)
+      .                   } else if (count == 1) { // Camp 1: CODI_EOI
+      .                     if (strlen(start) >= sizeof(reg->codi_eoi)) { // Evita truncar el camp en silenci
+      .                       fprintf(stderr, "Error a la línia %d: CODI_EOI massa llarg (màx. %zu caràcters)\n",
+      .                               num_linea, sizeof(reg->codi_eoi) - 1);
+      .                       free_registers(registres);
+      .                       return NULL;
+      .                     }
+      .                     strcpy(reg->codi_eoi, start); // Hi cap sencer (comprovat a dalt)
+      .                   } else if (count == 3) { // Camp 3: MAGNITUD
+      .                     char *endptr;
+      2 ( 0.00%)            long mag_val = strtol(start, &endptr, 10); // Conversió estricta de la magnitud
+  3,870 ( 0.01%)            if (endptr == start || *endptr != '\0') {
+      .                       fprintf(stderr, "Error a la línia %d: magnitud invàlida al catàleg '%s'\n", num_linea, start);
+      .                       free_registers(registres);
+      .                       return NULL;
+      .                     }
+  1,548 ( 0.00%)            reg->magnitud = (int)mag_val;
+391,401,178 (911.1%)  => register.c:read_catalogo'2 (774x)
+      .                   }
+      .                 }
+  2,322 ( 0.01%)        count++;
+  2,322 ( 0.01%)        start = comma + 1; // Avança al següent token
+      .               }
+      .           
+      .               if (count < LIMIT_LINE_CATALOGO && count == 5) { // Processa l'últim camp (UNIDAD)
+      .                 if (strlen(start) >= sizeof(reg->unidad)) { // Evita truncar el camp en silenci
+      .                   fprintf(stderr, "Error a la línia %d: UNIDAD massa llarga (màx. %zu caràcters)\n",
+      .                           num_linea, sizeof(reg->unidad) - 1);
+      .                   free_registers(registres);
+      .                   return NULL;
+-- line 119 ----------------------------------------
+-- line 127 ----------------------------------------
+      .                         num_linea, LIMIT_LINE_CATALOGO, count);
+      .                 free_registers(registres);
+      .                 return NULL;
+      .               }
+      .           
+      .               num_registres++;
+      .             }
+      .           
+     11 ( 0.00%)    *total_registres = num_registres;
+     20 ( 0.00%)  => register.c:read_catalogo'2 (1x)
+      .             return registres;
+     12 ( 0.00%)  }
+      .           
+      7 ( 0.00%)  void print_results(const Register *registres, int total_registres) {
+      2 ( 0.00%)    fprintf(
+      .                 stdout,
+      .                 "ID\tCODI_EOI\tMAGNITUD\tUNIDAD\tMIN\tFECHA_MIN\tHORA_MIN\tMAX\tFECHA_"
+      .                 "MAX\tHORA_MAX\tPRESENTES\tAUSENTES\n"); // Imprimeix capçalera TSV
+  2,328 ( 0.01%)    for (int i = 0; i < total_registres; i++) {
+      .               const Register *reg = &registres[i];
+  3,870 ( 0.01%)      if (reg->presents + reg->ausents > 0) { // Omet estacions sense mesures
+  1,548 ( 0.00%)        if (reg->presents > 0) { // Si hi ha mesures vàlides, imprimeix estadístiques
+    774 ( 0.00%)          fprintf(stdout,
+      .                           "%d\t%s\t%d\t%s\t%.3f\t%s\t%02d\t%.3f\t%s\t%02d\t%d\t%d\n",
+  1,548 ( 0.00%)                  reg->id, reg->codi_eoi, reg->magnitud, reg->unidad, reg->min,
+      .                           reg->fecha_min, reg->hora_min, reg->max, reg->fecha_max,
+      .                           reg->hora_max, reg->presents, reg->ausents);
+      .                 } else { // Si totes són absents, imprimeix NA
+      .                   fprintf(stdout, "%d\t%s\t%d\t%s\tNA\tNA\tNA\tNA\tNA\tNA\t%d\t%d\n",
+      .                           reg->id, reg->codi_eoi, reg->magnitud, reg->unidad,
+      .                           reg->presents, reg->ausents);
+      .                 }
+      .               }
+      .             }
+      5 ( 0.00%)  }
+      .           
+      .           void free_registers(Register *registres) {
+      5 ( 0.00%)    free(registres); // Les dates són dins l'estructura: només cal alliberar el vector
+    102 ( 0.00%)  => ./malloc/./malloc/malloc.c:free (1x)
+      .           }
 
 --------------------------------------------------------------------------------
 -- Auto-annotated source: measures.c
@@ -295,239 +528,6 @@ Ir
         .             }
         .             return 0;
        14 ( 0.00%)  }
-
---------------------------------------------------------------------------------
--- Auto-annotated source: register.c
---------------------------------------------------------------------------------
-Ir               
-
-      .           #include "register.h"
-      .           #include "utils.h"
-      .           #include <stdio.h>
-      .           #include <stdlib.h>
-      .           #include <string.h>
-      .           
-      .           void Register_init(Register *p) {
-  1,548 ( 0.00%)    p->id = -1;
-    774 ( 0.00%)    p->codi_eoi[0] = '\0';
-    774 ( 0.00%)    p->magnitud = 0;
-    774 ( 0.00%)    p->unidad[0] = '\0';
-      .             p->min = 0.0;
-    774 ( 0.00%)    p->max = 0.0;
-    774 ( 0.00%)    p->fecha_min[0] = '\0';
-    774 ( 0.00%)    p->hora_min = 0;
-    774 ( 0.00%)    p->fecha_max[0] = '\0';
-      .             p->hora_max = 0;
-    774 ( 0.00%)    p->presents = 0;
-      .             p->ausents = 0;
-      .           }
-      .           
-     12 ( 0.00%)  Register *read_catalogo(FILE *catalogo, int *total_registres) {
-      .             char line[MAX_LINE];
-      .           
-      1 ( 0.00%)    if (fgets(line, sizeof(line), catalogo) == NULL) { // Descarta capçalera o detecta fitxer buit
-      .               fprintf(stderr, "Error a la línia 1: fitxer de catàleg buit\n");
-      .               return NULL;
-      .             }
-      4 ( 0.00%)    if (line_too_long(line, MAX_LINE)) { // Valida límit de 511 bytes a la capçalera
-1,006,224 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
-      .               fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
-      .               return NULL;
-      .             }
-      .           
-      9 ( 0.00%)    int capacity = 128; // Capacitat inicial del vector dinàmic
-      .             int num_registres = 0;
-      7 ( 0.00%)    Register *registres = malloc(capacity * sizeof(Register)); // Reserva memòria per als registres
-1,006,153 ( 2.34%)  => ./malloc/./malloc/malloc.c:malloc (1x)
-      2 ( 0.00%)    if (!registres) {
-      .               perror("Error assignant memòria per al catàleg");
-      .               return NULL;
-      .             }
-      .           
-      .             int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
-    775 ( 0.00%)    while (fgets(line, sizeof(line), catalogo) != NULL) {
-      .               num_linea++;
-  5,418 ( 0.01%)      if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
-392,127,834 (912.8%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2 (774x)
-      .                 fprintf(stderr, "Error a la línia %d: línia massa llarga (supera 511 bytes)\n", num_linea);
-      .                 free_registers(registres);
-      .                 return NULL;
-      .               }
-  6,195 ( 0.01%)      line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de final de línia
-391,065,911 (910.4%)  => ./string/./string/strcspn.c:strcspn'2 (773x)
-1,005,681 ( 2.34%)  => ./string/./string/strcspn.c:strcspn (1x)
-      .           
-  2,322 ( 0.01%)      if (num_registres >= capacity) { // Duplica la capacitat si s'omple el buffer
-      9 ( 0.00%)        capacity *= 2;
-     21 ( 0.00%)        Register *tmp = realloc(registres, capacity * sizeof(Register));
-1,028,361 ( 2.39%)  => ./malloc/./malloc/malloc.c:realloc'2 (2x)
-842,674 ( 1.96%)  => ./malloc/./malloc/malloc.c:realloc (1x)
-      9 ( 0.00%)        if (!tmp) {
-842,550 ( 1.96%)  => register.c:read_catalogo'2 (1x)
-      .                   perror("Error reassignant memòria per al catàleg");
-      .                   free_registers(registres);
-      .                   return NULL;
-      .                 }
-      .                 registres = tmp;
-      .               }
-      .           
-  1,548 ( 0.00%)      Register *reg = &registres[num_registres];
-      .               Register_init(reg); // Inicialitza camps a valors per defecte
-      .           
-      .               int count = 0;
-    774 ( 0.00%)      char *start = line;
-      .               char *comma;
-      .           
-114,552 ( 0.27%)      while ((comma = strchr(start, ',')) != NULL) { // Separa camps per coma
-782,325,191 (1821.2%)  => ./stdlib/../stdlib/strtol.c:strtol'2 (1,547x)
-393,423,137 (915.9%)  => register.c:read_catalogo'2 (777x)
-390,286,443 (908.6%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 (773x)
-1,005,474 ( 2.34%)  => ./stdlib/../stdlib/strtol.c:strtol (1x)
-1,004,817 ( 2.34%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo (1x)
-125,476 ( 0.29%)  => ./string/../sysdeps/aarch64/strchr.S:index (4,644x)
- 32,508 ( 0.08%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (1,548x)
- 28,638 ( 0.07%)  => ./debug/./debug/memcpy_chk.c:__memcpy_chk (1,548x)
-      .                 *comma = '\0'; // Marca final del camp actual
-      .                 if (count < LIMIT_LINE_CATALOGO) {
-      .                   if (count == 0) { // Camp 0: ID
-      .                     char *endptr;
-    774 ( 0.00%)            long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
-  7,740 ( 0.02%)            if (!is_plain_number(start) || endptr == start || *endptr != '\0' || id_val < 0) {
-1,005,376 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (1x)
-      .                       fprintf(stderr, "Error a la línia %d: ID invàlid al catàleg '%s'\n", num_linea, start);
-      .                       free_registers(registres);
-      .                       return NULL;
-      .                     }
-      .                     // Els IDs han de ser únics i consecutius des de 0: la fila i-èsima ha de tenir ID i.
-      .                     // Això garanteix que registres[id] és el registre amb aquell ID.
-  1,548 ( 0.00%)            if (id_val != num_registres) {
-      .                       fprintf(stderr,
-      .                               "Error a la línia %d: ID %ld no consecutiu o duplicat al catàleg (s'esperava %d)\n",
-      .                               num_linea, id_val, num_registres);
-      .                       free_registers(registres);
-      .                       return NULL;
-      .                     }
-  1,548 ( 0.00%)            reg->id = (int)id_val;
-1,005,254 ( 2.34%)  => register.c:read_catalogo'2 (1x)
-      .                   } else if (count == 1) { // Camp 1: CODI_EOI
-      .                     if (strlen(start) >= sizeof(reg->codi_eoi)) { // Evita truncar el camp en silenci
-      .                       fprintf(stderr, "Error a la línia %d: CODI_EOI massa llarg (màx. %zu caràcters)\n",
-      .                               num_linea, sizeof(reg->codi_eoi) - 1);
-      .                       free_registers(registres);
-      .                       return NULL;
-      .                     }
-      .                     strcpy(reg->codi_eoi, start); // Hi cap sencer (comprovat a dalt)
-      .                   } else if (count == 3) { // Camp 3: MAGNITUD
-      .                     char *endptr;
-      2 ( 0.00%)            long mag_val = strtol(start, &endptr, 10); // Conversió estricta de la magnitud
-  3,870 ( 0.01%)            if (endptr == start || *endptr != '\0') {
-      .                       fprintf(stderr, "Error a la línia %d: magnitud invàlida al catàleg '%s'\n", num_linea, start);
-      .                       free_registers(registres);
-      .                       return NULL;
-      .                     }
-  1,548 ( 0.00%)            reg->magnitud = (int)mag_val;
-391,401,178 (911.1%)  => register.c:read_catalogo'2 (774x)
-      .                   }
-      .                 }
-  2,322 ( 0.01%)        count++;
-  2,322 ( 0.01%)        start = comma + 1; // Avança al següent token
-      .               }
-      .           
-      .               if (count < LIMIT_LINE_CATALOGO && count == 5) { // Processa l'últim camp (UNIDAD)
-      .                 if (strlen(start) >= sizeof(reg->unidad)) { // Evita truncar el camp en silenci
-      .                   fprintf(stderr, "Error a la línia %d: UNIDAD massa llarga (màx. %zu caràcters)\n",
-      .                           num_linea, sizeof(reg->unidad) - 1);
-      .                   free_registers(registres);
-      .                   return NULL;
--- line 119 ----------------------------------------
--- line 127 ----------------------------------------
-      .                         num_linea, LIMIT_LINE_CATALOGO, count);
-      .                 free_registers(registres);
-      .                 return NULL;
-      .               }
-      .           
-      .               num_registres++;
-      .             }
-      .           
-     11 ( 0.00%)    *total_registres = num_registres;
-     20 ( 0.00%)  => register.c:read_catalogo'2 (1x)
-      .             return registres;
-     12 ( 0.00%)  }
-      .           
-      7 ( 0.00%)  void print_results(const Register *registres, int total_registres) {
-      2 ( 0.00%)    fprintf(
-      .                 stdout,
-      .                 "ID\tCODI_EOI\tMAGNITUD\tUNIDAD\tMIN\tFECHA_MIN\tHORA_MIN\tMAX\tFECHA_"
-      .                 "MAX\tHORA_MAX\tPRESENTES\tAUSENTES\n"); // Imprimeix capçalera TSV
-  2,328 ( 0.01%)    for (int i = 0; i < total_registres; i++) {
-      .               const Register *reg = &registres[i];
-  3,870 ( 0.01%)      if (reg->presents + reg->ausents > 0) { // Omet estacions sense mesures
-  1,548 ( 0.00%)        if (reg->presents > 0) { // Si hi ha mesures vàlides, imprimeix estadístiques
-    774 ( 0.00%)          fprintf(stdout,
-      .                           "%d\t%s\t%d\t%s\t%.3f\t%s\t%02d\t%.3f\t%s\t%02d\t%d\t%d\n",
-  1,548 ( 0.00%)                  reg->id, reg->codi_eoi, reg->magnitud, reg->unidad, reg->min,
-      .                           reg->fecha_min, reg->hora_min, reg->max, reg->fecha_max,
-      .                           reg->hora_max, reg->presents, reg->ausents);
-      .                 } else { // Si totes són absents, imprimeix NA
-      .                   fprintf(stdout, "%d\t%s\t%d\t%s\tNA\tNA\tNA\tNA\tNA\tNA\t%d\t%d\n",
-      .                           reg->id, reg->codi_eoi, reg->magnitud, reg->unidad,
-      .                           reg->presents, reg->ausents);
-      .                 }
-      .               }
-      .             }
-      5 ( 0.00%)  }
-      .           
-      .           void free_registers(Register *registres) {
-      5 ( 0.00%)    free(registres); // Les dates són dins l'estructura: només cal alliberar el vector
-    102 ( 0.00%)  => ./malloc/./malloc/malloc.c:free (1x)
-      .           }
-
---------------------------------------------------------------------------------
--- Auto-annotated source: /usr/include/aarch64-linux-gnu/bits/stdio2.h
---------------------------------------------------------------------------------
-Ir              
-
--- line 97 ----------------------------------------
-     .           			   const char *__restrict __format, __gnuc_va_list __ap);
-     .           extern int __vprintf_chk (int __flag, const char *__restrict __format,
-     .           			  __gnuc_va_list __ap);
-     .           
-     .           # ifdef __va_arg_pack
-     .           __fortify_function int
-     .           fprintf (FILE *__restrict __stream, const char *__restrict __fmt, ...)
-     .           {
-14,594 ( 0.03%)    return __fprintf_chk (__stream, __USE_FORTIFY_LEVEL - 1, __fmt,
-4,934,158 (11.49%)  => ./libio/./libio/iofwrite.c:fwrite (1x)
-     .           			__va_arg_pack ());
-     .           }
-     .           
-     .           __fortify_function int
-     .           printf (const char *__restrict __fmt, ...)
-     .           {
-     .             return __printf_chk (__USE_FORTIFY_LEVEL - 1, __fmt, __va_arg_pack ());
-     .           }
--- line 113 ----------------------------------------
--- line 258 ----------------------------------------
-     .                __wur __warnattr ("fgets called with bigger size than length "
-     .           		       "of destination buffer");
-     .           
-     .           __fortify_function __wur __fortified_attr_access (__write_only__, 1, 2) char *
-     .           fgets (char *__restrict __s, int __n, FILE *__restrict __stream)
-     .           {
-     .             size_t sz = __glibc_objsize (__s);
-     .             if (__glibc_safe_or_unknown_len (__n, sizeof (char), sz))
-25,873 ( 0.06%)      return __fgets_alias (__s, __n, __stream);
-1,006,934 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets (1x)
-1,004,808 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets'2 (1x)
-     .             if (__glibc_unsafe_len (__n, sizeof (char), sz))
-     .               return __fgets_chk_warn (__s, sz, __n, __stream);
-     .             return __fgets_chk (__s, sz, __n, __stream);
-     .           }
-     .           
-     .           extern size_t __fread_chk (void *__restrict __ptr, size_t __ptrlen,
-     .           			   size_t __size, size_t __n,
-     .           			   FILE *__restrict __stream) __wur;
--- line 274 ----------------------------------------
 
 --------------------------------------------------------------------------------
 -- Auto-annotated source: utils.c
