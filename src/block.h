@@ -29,7 +29,9 @@ void block_free(Block *block);
 
 /**
  * Llegeix fins a 'capacity' línies consecutives del fitxer 'f' i les guarda
- * al bloc (sobreescriu el contingut anterior). No és thread-safe: si el
+ * al bloc (sobreescriu el contingut anterior). Si una línia supera els 511
+ * bytes, en guarda només el principi (sense '\n') i descarta la resta, perquè
+ * parse_line hi detecti l'error una sola vegada. No és thread-safe: si el
  * fitxer és compartit, s'ha de cridar amb el mutex de lectura adquirit.
  * Retorna el nombre de línies llegides (0 si ja no en queden), o -1 si hi
  * ha hagut un error de lectura (ja informat per stderr).

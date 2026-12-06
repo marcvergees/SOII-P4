@@ -22,87 +22,85 @@ static void print_error_prefix(int num_linea) {
  * (documentació completa a measures.h).
  * Retorna 0 si tot va bé, o -1 en cas d'error (ja informat per stderr).
  */
-int parse_line(int num_linea, char* line, Measure* out, int total_registres) {
-
+int parse_line(int num_linea, char *line, Measure *out, int total_registres) {
   if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
     print_error_prefix(num_linea);
     fprintf(stderr, "línia massa llarga (supera 511 bytes)\n");
     return -1;
   }
 
-    line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
+  line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
 
-    int count = 0;
-    char *start = line;
-    char *comma;
+  int count = 0;
+  char *start = line;
+  char *comma;
 
-    out->id = -1;
-    out->date = NULL;
-    for (int i = 0; i < 24; i++) {
-      out->present[i] = 0; // Inicialitza totes les hores com a absents
-    }
+  out->id = -1;
+  out->date = NULL;
+  for (int i = 0; i < 24; i++) {
+    out->present[i] = 0; // Inicialitza totes les hores com a absents
+  }
 
-    while ((comma = strchr(start, ',')) != NULL) { // Separa camps delimitats per coma
-      *comma = '\0'; // Marca final del camp actual
-      if (count < LIMIT_LINE_DATASET) {
-        if (count == 0) { // Camp 0: ID
-          char *endptr;
-          long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
-          if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
-            print_error_prefix(num_linea);
-            fprintf(stderr, "ID no enter '%s'\n", start);
-            return -1;
-          }
-          if (id_val < 0 || id_val >= total_registres) { // Valida rang de l'ID respecte al catàleg
-            print_error_prefix(num_linea);
-            fprintf(stderr, "ID %ld fora de rang del catàleg\n", id_val);
-            return -1;
-          }
-          out->id = (int)id_val;
-        } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
-          out->date = start;
-        } else { // Camps 2 a 24: Hores H01 a H23
-          int idx = count - 2;
-          if (start[0] != '\0') {
-            if (parse_value(start, &out->values[idx]) != 0) {
-              print_error_prefix(num_linea);
-              fprintf(stderr, "valor no vàlid '%s'\n", start);
-              return -1;
-            }
-            out->present[idx] = 1; // Mesura present
-          } // Camp buit: es queda a 0 (mesura absent)
-        }
-      }
-      count++;
-      start = comma + 1; // Avança al següent token
-    }
-
-    if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
-      int idx = count - 2;
-      if (start[0] != '\0') {
-        if (parse_value(start, &out->values[idx]) != 0) {
+  while ((comma = strchr(start, ',')) != NULL) { // Separa camps delimitats per coma
+    *comma = '\0'; // Marca final del camp actual
+    if (count < LIMIT_LINE_DATASET) {
+      if (count == 0) { // Camp 0: ID
+        char *endptr;
+        long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
+        if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
           print_error_prefix(num_linea);
-          fprintf(stderr, "valor no vàlid '%s'\n", start);
+          fprintf(stderr, "ID no enter '%s'\n", start);
           return -1;
         }
-        out->present[idx] = 1; // Mesura present
-      } // Camp buit: es queda a 0 (mesura absent)
-
+        if (id_val < 0 || id_val >= total_registres) { // Valida rang de l'ID respecte al catàleg
+          print_error_prefix(num_linea);
+          fprintf(stderr, "ID %ld fora de rang del catàleg\n", id_val);
+          return -1;
+        }
+        out->id = (int)id_val;
+      } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
+        out->date = start;
+      } else { // Camps 2 a 24: Hores H01 a H23
+        int idx = count - 2;
+        if (start[0] != '\0') {
+          if (parse_value(start, &out->values[idx]) != 0) {
+            print_error_prefix(num_linea);
+            fprintf(stderr, "valor no vàlid '%s'\n", start);
+            return -1;
+          }
+          out->present[idx] = 1; // Mesura present
+        } // Camp buit: es queda a 0 (mesura absent)
+      }
     }
     count++;
+    start = comma + 1; // Avança al següent token
+  }
 
-    if (count != LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
-      print_error_prefix(num_linea);
-      fprintf(stderr, "s'esperaven %d camps, trobats %d\n", LIMIT_LINE_DATASET, count);
-      return -1;
-    }
+  if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
+    int idx = count - 2;
+    if (start[0] != '\0') {
+      if (parse_value(start, &out->values[idx]) != 0) {
+        print_error_prefix(num_linea);
+        fprintf(stderr, "valor no vàlid '%s'\n", start);
+        return -1;
+      }
+      out->present[idx] = 1; // Mesura present
+    } // Camp buit: es queda a 0 (mesura absent)
+  }
+  count++;
 
-    if (!is_valid_date(out->date)) { // Valida calendari i format AAAA-MM-DD
-      print_error_prefix(num_linea);
-      fprintf(stderr, "format de data incorrecte '%s' (s'esperava AAAA-MM-DD)\n", out->date);
-      return -1;
-    }
-    return 0;
+  if (count != LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
+    print_error_prefix(num_linea);
+    fprintf(stderr, "s'esperaven %d camps, trobats %d\n", LIMIT_LINE_DATASET, count);
+    return -1;
+  }
+
+  if (!is_valid_date(out->date)) { // Valida format AAAA-MM-DD i que la data existeixi
+    print_error_prefix(num_linea);
+    fprintf(stderr, "data no vàlida '%s' (format AAAA-MM-DD o dia inexistent)\n", out->date);
+    return -1;
+  }
+  return 0;
 }
 
 int skip_header(FILE *dataset) {
@@ -135,29 +133,31 @@ void update_register(Register *reg, const Measure *m) {
         reg->max = val;
         memcpy(reg->fecha_max, m->date, DATE_LEN);
         reg->hora_max = hora;
-      } 
-      else {
-        int cmp_min = strcmp(m->date, reg->fecha_min); // Desempat temporal de dates
+      } else {
+        // Menor valor o, en cas d'empat, data més antiga o hora menor.
+        // strcmp només es crida si hi ha empat de valor: || i && avaluen d'esquerra a dreta
+        // i s'aturen quan ja saben el resultat (avaluació en curtcircuit)
         if (val < reg->min ||
             (val == reg->min &&
-             (cmp_min < 0 || (cmp_min == 0 && hora < reg->hora_min)))) { // Menor valor, data antiga o hora menor
+             (strcmp(m->date, reg->fecha_min) < 0 ||
+              (strcmp(m->date, reg->fecha_min) == 0 && hora < reg->hora_min)))) {
           reg->min = val;
           memcpy(reg->fecha_min, m->date, DATE_LEN);
           reg->hora_min = hora;
         }
 
-        int cmp_max = strcmp(m->date, reg->fecha_max); // Desempat temporal de dates
+        // Major valor o, en cas d'empat, data més antiga o hora menor
         if (val > reg->max ||
             (val == reg->max &&
-             (cmp_max < 0 || (cmp_max == 0 && hora < reg->hora_max)))) { // Major valor, data antiga o hora menor
+             (strcmp(m->date, reg->fecha_max) < 0 ||
+              (strcmp(m->date, reg->fecha_max) == 0 && hora < reg->hora_max)))) {
           reg->max = val;
           memcpy(reg->fecha_max, m->date, DATE_LEN);
           reg->hora_max = hora;
         }
       }
       reg->presents++;
-    } 
-    else {
+    } else {
       reg->ausents++;
     }
   }
