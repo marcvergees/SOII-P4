@@ -6,7 +6,7 @@ Anàlisi de les mesures de qualitat de l'aire de les estacions de Catalunya (XVP
 |---|---|
 | `secuencial` | Un sol fil recorre el fitxer de mesures una vegada. |
 | `paralelo` | H fils treballadors llegeixen blocs de fins a N files del fitxer compartit (mutex de lectura) i actualitzen els resultats compartits (mutex d'escriptura de resultats). |
-| `prodcons` | El fil principal és l'únic productor: llegeix blocs de fins a N files i els insereix en un búfer circular de B blocs protegit per un monitor; H fils consumidors els extreuen, els processen i actualitzen els resultats compartit (mutex d'escriptura de resultats). |
+| `prodcons` | El fil principal és l'únic productor: llegeix blocs de fins a N files i els insereix en un búfer circular de B blocs protegit per un monitor; H fils consumidors els extreuen, els processen i actualitzen els resultats compartits (mutex d'escriptura de resultats). |
 
 ## Fitxers
 

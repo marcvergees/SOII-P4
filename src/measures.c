@@ -17,10 +17,11 @@ static void print_error_prefix(int num_linea) {
   }
 }
 
-/*
-* Processa una línia del fitxer de mesures i omple l'estructura Measure.
-* Retorna 0 si tot va bé, o -1 en cas d'error
-*/
+/**
+ * Analitza una línia del fitxer de mesures i omple l'estructura Measure
+ * (documentació completa a measures.h).
+ * Retorna 0 si tot va bé, o -1 en cas d'error (ja informat per stderr).
+ */
 int parse_line(int num_linea, char* line, Measure* out, int total_registres) {
 
   if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes

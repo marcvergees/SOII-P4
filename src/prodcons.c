@@ -8,6 +8,11 @@
 #include <stdlib.h>
 #include <pthread.h>
 
+/**
+ * Arguments de cada fil consumidor. 'monitor' i 'results' són compartits
+ * (cada un amb el seu mutex); 'block' i 'error' són propis del consumidor.
+ * En acabar, 'block' apunta al bloc que posseeix el consumidor, que allibera main.
+ */
 typedef struct {
   Monitor *monitor;  // Compartit: búfer de blocs entre productor i consumidors
   Results *results;  // Compartit: registres protegits pel seu mutex
