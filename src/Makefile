@@ -5,16 +5,20 @@ CFLAGS = -Wall -Wextra -O2 -std=gnu11
 COMMON_OBJS = register.o measures.o utils.o
 SECUENCIAL_OBJS = secuencial.o $(COMMON_OBJS)
 PARALELO_OBJS = paralelo.o $(COMMON_OBJS)
+PRODCONS_OBJS = prodcons.o $(COMMON_OBJS)
 
 .PHONY: all debug clean run
 
 # Objectiu principal (all): compila amb -Wall -Wextra -O2 -std=gnu11
-all: secuencial paralelo
+all: secuencial paralelo prodcons
 
 secuencial: $(SECUENCIAL_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
 paralelo: $(PARALELO_OBJS)
+	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
+
+prodcons: $(PRODCONS_OBJS)
 	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
 
 %.o: %.c
@@ -23,6 +27,7 @@ paralelo: $(PARALELO_OBJS)
 # Dependències de capçaleres
 secuencial.o: secuencial.c register.h measures.h utils.h
 paralelo.o: paralelo.c register.h measures.h utils.h
+prodcons.o: prodcons.c register.h measures.h utils.h
 register.o: register.c register.h utils.h
 measures.o: measures.c measures.h register.h utils.h
 utils.o: utils.c utils.h
@@ -39,4 +44,4 @@ run: secuencial
 
 # Neteja de binaris i fitxers objecte
 clean:
-	rm -f *.o secuencial paralelo
+	rm -f *.o secuencial paralelo prodcons
