@@ -17,6 +17,3 @@ vgcore.*
 # Fitxers de configuració de l'IDE
 .idea/
 .vscode/
-
-# Altres
-TODO.txt
