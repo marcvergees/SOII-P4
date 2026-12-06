@@ -1,0 +1,38 @@
+CC = gcc
+CFLAGS = -Wall -Wextra -O2 -std=gnu11
+
+# Mòduls auxiliars
+OBJS = paralelo.o register.o measures.o utils.o block.o results.o
+
+.PHONY: all debug clean run
+
+# Objectiu principal (all): compila amb -Wall -Wextra -O2 -std=gnu11 (+ -pthread)
+all: paralelo
+
+paralelo: $(OBJS)
+	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
+
+%.o: %.c
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+# Dependències de capçaleres
+paralelo.o: paralelo.c register.h measures.h utils.h block.h results.h
+register.o: register.c register.h utils.h
+measures.o: measures.c measures.h register.h utils.h
+utils.o: utils.c utils.h
+block.o: block.c block.h utils.h
+results.o: results.c results.h block.h measures.h register.h utils.h
+
+# Objectiu debug: neteja i recompila amb les mateixes opcions + -g (Valgrind/GDB).
+# Es fa en dos passos seqüencials perquè "make -j" no executi clean i all alhora.
+debug:
+	$(MAKE) clean
+	$(MAKE) all CFLAGS="$(CFLAGS) -g"
+
+# Execució ràpida de prova amb el joc de dades reduït (H = 2, N = 10)
+run: paralelo
+	./paralelo ../catalogo.csv ../XVPCA_small.csv 2 10
+
+# Neteja de binaris i fitxers objecte
+clean:
+	rm -f *.o paralelo

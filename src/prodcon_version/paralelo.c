@@ -1,17 +1,25 @@
 #include "measures.h"
 #include "register.h"
+#include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 /**
- * Versió seqüencial. Ús: ./secuencial <catalogo> <dataset>
- * Carrega el catàleg, recorre el fitxer de mesures una sola vegada i
- * imprimeix la taula de resultats per stdout. Els errors s'informen per
- * stderr i el programa acaba amb EXIT_FAILURE, alliberant abans els recursos.
+ * Versió paral·lela. Ús: ./paralelo <catalogo> <dataset> <H> <N>
+ * H: nombre de fils treballadors. N: màxim de files que agafa cada fil
+ * en un accés al fitxer. Els errors s'informen per stderr i el programa
+ * acaba amb EXIT_FAILURE, alliberant abans els recursos.
  */
 int main(int argc, char **argv) {
-  if (argc != 3) { // Valida exactament 2 arguments (catàleg i mesures)
-    fprintf(stderr, "Ús: %s <catalogo> <dataset>\n", argv[0]);
+  if (argc != 5) { // Valida exactament 4 arguments (catàleg, mesures, H i N)
+    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N>\n", argv[0]);
+    exit(EXIT_FAILURE);
+  }
+
+  int H, N; // Fils treballadors i files màximes per bloc
+  if (parse_positive_int(argv[3], &H) != 0 || parse_positive_int(argv[4], &N) != 0) {
+    fprintf(stderr, "Error: H i N han de ser enters positius\n");
+    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N>\n", argv[0]);
     exit(EXIT_FAILURE);
   }
 
