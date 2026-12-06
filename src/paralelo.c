@@ -7,20 +7,32 @@
 #include <stdlib.h>
 #include <pthread.h>
 
+/**
+ * Lector compartit: el fitxer de mesures (ja sense capçalera) i el mutex
+ * que en protegeix la lectura. Els fils només hi accedeixen a través de
+ * reader_get_block.
+ */
 typedef struct {
-  FILE *f;
+  FILE *f;               // Fitxer de mesures compartit
   pthread_mutex_t mutex; // Mutex de lectura (diferent del de resultats, que protegeix l'escriptura)
 } Reader;
 
+/**
+ * Arguments de cada fil treballador. 'reader' i 'results' són compartits
+ * (cada un amb el seu mutex); 'N' i 'error' són propis de cada fil.
+ */
 typedef struct {
-  Reader *reader;
-  Results *results;
-  int N; // Mida del bloc llegit
-  int error; // Sortida (1 si hi ha error, 0 si tot va bé)
+  Reader *reader;   // Compartit: fitxer de mesures i mutex de lectura
+  Results *results; // Compartit: registres i mutex de resultats
+  int N;            // Màxim de files que el fil agafa en cada accés al fitxer
+  int error;        // Sortida (1 si hi ha error, 0 si tot va bé)
 } ThreadArgs;
 
-// Llegeix fins a N línies consecutives al bloc privat del fil, en exclusió mútua.
-// Retorna les línies llegides (0 = no en queden) o -1 si hi ha error de lectura.
+/**
+ * Llegeix fins a N línies consecutives al bloc privat del fil, en exclusió
+ * mútua: tot el bloc es llegeix amb una sola entrada a la secció crítica.
+ * Retorna les línies llegides (0 = no en queden) o -1 si hi ha error de lectura.
+ */
 static int reader_get_block(Reader *r, Block *b) {
   pthread_mutex_lock(&r->mutex);
   int n = read_block(r->f, b);

@@ -64,6 +64,15 @@ int read_block(FILE *f, Block *block) {
                 return -1;
             }
         }
+        // Si la línia no hi cap (supera 511 bytes), es descarta la resta fins al '\n'
+        // perquè no es llegeixi com una línia nova. El tros guardat no acaba en '\n'
+        // i parse_line hi detectarà l'error "línia massa llarga".
+        if (line_too_long(block->lines[block->n_elems], MAX_LINE)) {
+            int c = fgetc(f);
+            while (c != EOF && c != '\n') {
+                c = fgetc(f);
+            }
+        }
         block->n_elems++; // Incrementem el comptador de línies llegides
     }
 

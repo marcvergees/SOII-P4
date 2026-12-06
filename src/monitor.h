@@ -16,7 +16,9 @@
  * Invariants (amb el mutex adquirit):
  *   - 0 <= count <= capacity
  *   - Les posicions out, out+1, ..., out+count-1 (mòdul capacity) tenen blocs plens;
- *     la resta de posicions tenen blocs buits que es lliuren al productor.
+ *     la resta tenen blocs lliures (buits o ja processats) que es lliuren al productor.
+ *   - Cada posició té sempre un bloc: el búfer conté exactament 'capacity' blocs.
+ *   - Un cop closed == 1, el productor ja no insereix cap bloc més.
  */
 typedef struct {
   Block **buf;              // Vector circular de 'capacity' punters a bloc

@@ -3,9 +3,9 @@
 
 #include <stdio.h>
 
-#define MAX_LINE 512
-#define LIMIT_LINE_DATASET 26
-#define LIMIT_LINE_CATALOGO 6
+#define MAX_LINE 512            // L: bytes per línia (511 + '\0')
+#define LIMIT_LINE_DATASET 26   // Camps per fila de mesures: ID, FECHA, H01..H24
+#define LIMIT_LINE_CATALOGO 6   // Camps per fila del catàleg: ID, CODI_EOI, ESTACION, MAGNITUD, CONTAMINANTE, UNIDAD
 
 /**
  * Valida si una cadena de data té el format AAAA-MM-DD
@@ -29,8 +29,10 @@ int line_too_long(const char *line, size_t size);
 int is_plain_number(const char *s);
 
 /**
- * Converteix un camp horari a double. Retorna 0 si el camp és un número
- * finit complet, o -1 si la conversió no consumeix tot el camp o no és finit.
+ * Converteix un camp horari (no buit) a double i el desa a *out. Retorna 0 si
+ * el camp és un número finit complet, o -1 si no té format numèric net
+ * (is_plain_number), la conversió no consumeix tot el camp, no és finit o
+ * està fora del rang de double.
  */
 int parse_value(const char *field, double *out);
 
