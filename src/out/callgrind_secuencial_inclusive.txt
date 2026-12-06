@@ -4,9 +4,9 @@ Profile data file 'out/callgrind.out.secuencial' (creator: callgrind-3.18.1)
 I1 cache: 
 D1 cache: 
 LL cache: 
-Timerange: Basic block 0 - 8874094
+Timerange: Basic block 0 - 7827710
 Trigger: Program termination
-Profiled target:  ./secuencial catalogo.csv XVPCA_small.csv (PID 3494, part 1)
+Profiled target:  ./secuencial catalogo.csv XVPCA_small.csv (PID 3747, part 1)
 Events recorded:  Ir
 Events shown:     Ir
 Event sort order: Ir
@@ -18,142 +18,347 @@ Auto-annotation:  on
 --------------------------------------------------------------------------------
 Ir                  
 --------------------------------------------------------------------------------
-42,957,053 (100.0%)  PROGRAM TOTALS
+38,085,213 (100.0%)  PROGRAM TOTALS
 
 --------------------------------------------------------------------------------
 Ir                       file:function
 --------------------------------------------------------------------------------
-49,146,643,104 (114408.8%)  ./libio/./libio/iofgets.c:fgets'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-49,129,534,635 (114369.0%)  measures.c:parse_line'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-48,753,830,259 (113494.4%)  measures.c:fgets'2
-48,742,258,788 (113467.4%)  measures.c:update_register'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-48,717,493,656 (113409.8%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:update_register'2
-1,880,822,539 (4378.4%)  ./debug/./debug/fprintf_chk.c:__fprintf_chk'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-1,875,905,785 (4366.9%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:__fprintf_chk'2
-1,568,350,171 (3651.0%)  register.c:read_catalogo'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-  782,553,348 (1821.7%)  ./stdlib/../stdlib/strtol_l.c:____strtol_l_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-  782,325,191 (1821.2%)  ./stdlib/../stdlib/strtol.c:strtol'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-  782,149,734 (1820.8%)  register.c:____strtol_l_internal'2
-   396,777,946 (923.7%)  ./string/./string/strcspn.c:strcspn'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-   392,130,954 (912.8%)  register.c:fgets'2
-   392,127,834 (912.8%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2
-   392,080,106 (912.7%)  register.c:line_too_long'2
-   390,899,255 (910.0%)  register.c:strcspn'2
-   390,740,819 (909.6%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number'2
-   390,650,037 (909.4%)  register.c:is_plain_number'2
-   390,286,443 (908.6%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-   289,868,521 (674.8%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value'2
-   267,290,783 (622.2%)  measures.c:parse_value'2
-    92,509,141 (215.4%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__vfprintf_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    85,667,252 (199.4%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    62,559,099 (145.6%)  ./stdlib/./stdlib/strtod_l.c:____strtod_l_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,957,053 (100.0%)  ???:0x0000000000017c40 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-    42,957,050 (100.0%)  ./elf/./elf/rtld.c:_dl_start [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-    42,834,871 (99.72%)  ???:_dl_start
-    42,834,863 (99.72%)  ./elf/./elf/dl-init.c:_dl_init [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-    42,833,801 (99.71%)  ???:(below main) [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    42,833,801 (99.71%)  ???:_dl_init
-    42,833,785 (99.71%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,833,769 (99.71%)  ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,833,766 (99.71%)  ./stdlib/./stdlib/cxa_atexit.c:__internal_atexit [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,833,681 (99.71%)  ./csu/../csu/libc-start.c:__internal_atexit
-    42,832,844 (99.71%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,832,781 (99.71%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial.c:main
-    42,830,435 (99.71%)  secuencial.c:main [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    42,830,413 (99.71%)  ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,830,411 (99.71%)  ./libio/./libio/iofopen.c:__fopen_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    42,827,689 (99.70%)  secuencial.c:__fopen_internal
-    42,827,684 (99.70%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:read_catalogo
-    41,820,729 (97.35%)  secuencial.c:read_catalogo
-    41,820,722 (97.35%)  ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    41,819,880 (97.35%)  ./libio/./libio/iofopen.c:__fopen_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    41,819,497 (97.35%)  secuencial.c:fclose@@GLIBC_2.17
-    41,819,489 (97.35%)  ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    41,818,978 (97.35%)  secuencial.c:__fopen_internal'2
-    41,818,973 (97.35%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c:read_measures
-    37,890,891 (88.21%)  ./libio/./libio/iofgets.c:fgets [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    36,884,006 (85.86%)  measures.c:read_measures [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    36,883,991 (85.86%)  measures.c:skip_header [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    36,883,144 (85.86%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_measures [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    36,883,019 (85.86%)  measures.c:fgets
-    36,882,924 (85.86%)  measures.c:parse_line [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    36,878,829 (85.85%)  measures.c:update_register [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    36,878,093 (85.85%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:update_register
-    30,065,483 (69.99%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long
-    29,888,995 (69.58%)  ./string/./string/strcspn.c:strcspn [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    29,030,587 (67.58%)  ./stdlib/../stdlib/strtol.c:strtol [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    29,016,427 (67.55%)  ./stdlib/../stdlib/strtol_l.c:____strtol_l_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    28,906,593 (67.29%)  measures.c:line_too_long
-    28,727,103 (66.87%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number
-    28,166,653 (65.57%)  measures.c:strcspn
-    27,728,804 (64.55%)  measures.c:____strtol_l_internal
-    27,444,693 (63.89%)  measures.c:is_plain_number
-    26,974,373 (62.79%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value
-    25,716,821 (59.87%)  measures.c:parse_value
-    23,290,941 (54.22%)  utils.c:is_plain_number'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    22,577,738 (52.56%)  utils.c:parse_value'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-    18,394,056 (42.82%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp_l'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    17,704,481 (41.21%)  ./stdlib/./stdlib/strtod.c:strtod [/usr/lib/aarch64-linux-gnu/libc.so.6]
-    17,453,243 (40.63%)  ./stdlib/./stdlib/strtod_l.c:____strtod_l_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     5,386,357 (12.54%)  ./string/../sysdeps/aarch64/strcmp.S:strcmp [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     4,934,967 (11.49%)  secuencial.c:read_measures
-     4,934,960 (11.49%)  ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     4,934,291 (11.49%)  secuencial.c:fclose@@GLIBC_2.17'2
-     4,934,287 (11.49%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:print_results
-     4,934,168 (11.49%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:print_results
-     4,934,158 (11.49%)  ./libio/./libio/iofwrite.c:fwrite [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     4,933,514 (11.48%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:fwrite
-     4,933,506 (11.48%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:print_results'2
-     4,933,495 (11.48%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:print_results'2
-     4,933,481 (11.48%)  ./debug/./debug/fprintf_chk.c:__fprintf_chk [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     4,931,316 (11.48%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:__fprintf_chk
-     4,880,998 (11.36%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__vfprintf_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     3,721,504 ( 8.66%)  ./string/./string/strpbrk.c:strpbrk [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     3,678,647 ( 8.56%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     3,673,411 ( 8.55%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp_l [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     2,921,443 ( 6.80%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__printf_fp_l
-     2,734,158 ( 6.36%)  ./stdlib/./stdlib/strtod_l.c:str_to_mpn.part.0.constprop.0 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     2,319,180 ( 5.40%)  ./stdlib/./stdlib/strtod_l.c:round_and_return [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     2,185,416 ( 5.09%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     2,047,741 ( 4.77%)  ./stdio-common/./stdio-common/printf_fp.c:hack_digit'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     2,020,915 ( 4.70%)  ./elf/./elf/do-rel.h:_dl_relocate_object'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-     1,712,592 ( 3.99%)  ./libio/./libio/iopadn.c:_IO_padn [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     1,627,344 ( 3.79%)  ./stdio-common/./stdio-common/vfprintf-internal.c:_IO_padn
-     1,611,303 ( 3.75%)  ./string/../sysdeps/aarch64/strchr.S:index [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     1,579,075 ( 3.68%)  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-     1,516,783 ( 3.53%)  ./elf/./elf/rtld.c:dl_main'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-     1,476,642 ( 3.44%)  ./elf/../sysdeps/aarch64/dl-machine.h:_dl_lookup_symbol_x'2
-     1,257,552 ( 2.93%)  utils.c:parse_value [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-     1,175,784 ( 2.74%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__printf_fp_l'2
-     1,130,571 ( 2.63%)  utils.c:____strtod_l_internal
-     1,080,217 ( 2.51%)  ./elf/../elf/dl-sysdep.c:_dl_sysdep_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-     1,070,653 ( 2.49%)  ./libio/./libio/fileops.c:_IO_file_xsputn@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     1,051,683 ( 2.45%)  ./elf/./elf/dl-tunables.c:__GI___tunables_init'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-     1,039,312 ( 2.42%)  ./malloc/./malloc/malloc.c:realloc'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     1,017,441 ( 2.37%)  register.c:realloc'2
-     1,009,019 ( 2.35%)  ./malloc/./malloc/malloc.c:malloc [/usr/lib/aarch64-linux-gnu/libc.so.6]
-     1,006,228 ( 2.34%)  register.c:fgets
-     1,006,160 ( 2.34%)  register.c:line_too_long
-     1,005,942 ( 2.34%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:malloc
-     1,005,536 ( 2.34%)  register.c:strcspn
-     1,005,379 ( 2.34%)  register.c:____strtol_l_internal
-     1,005,266 ( 2.34%)  register.c:is_plain_number
-     1,004,817 ( 2.34%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-       843,878 ( 1.96%)  ./elf/./elf/do-rel.h:_dl_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-       842,674 ( 1.96%)  ./malloc/./malloc/malloc.c:realloc [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       842,553 ( 1.96%)  register.c:realloc
-       814,536 ( 1.90%)  ./stdio-common/./stdio-common/printf_fp.c:hack_digit [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       749,340 ( 1.74%)  ./string/../sysdeps/aarch64/multiarch/../strlen.S:__GI_strlen [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       723,389 ( 1.68%)  ./elf/../sysdeps/aarch64/dl-machine.h:_dl_start'2
-       651,288 ( 1.52%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date
-       628,016 ( 1.46%)  ./string/../sysdeps/aarch64/multiarch/../memcpy.S:__GI_memcpy [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       611,185 ( 1.42%)  utils.c:is_valid_date [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
-       578,204 ( 1.35%)  ./stdlib/./stdlib/lshift.c:__mpn_lshift [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       513,410 ( 1.20%)  ./elf/./elf/dl-tunables.h:__GI___tunables_init'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-       488,330 ( 1.14%)  ./elf/./get-dynamic-info.h:dl_main'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-       487,952 ( 1.14%)  ./elf/./get-dynamic-info.h:_dl_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
-       432,773 ( 1.01%)  ./libio/./libio/iogetline.c:_IO_getline [/usr/lib/aarch64-linux-gnu/libc.so.6]
-       426,499 ( 0.99%)  ./libio/./libio/iogetline.c:_IO_getline_info [/usr/lib/aarch64-linux-gnu/libc.so.6]
+42,713,468,621 (112152.4%)  ./libio/./libio/iofgets.c:fgets'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+42,696,360,152 (112107.4%)  measures.c:parse_line'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+42,320,655,776 (111121.0%)  measures.c:fgets'2
+40,654,232,949 (106745.5%)  measures.c:update_register'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+40,645,652,879 (106722.9%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:update_register'2
+1,880,822,539 (4938.5%)  ./debug/./debug/fprintf_chk.c:__fprintf_chk'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+1,875,905,785 (4925.5%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:__fprintf_chk'2
+1,643,538,140 (4315.4%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:parse_line'2
+1,568,350,171 (4118.0%)  register.c:read_catalogo'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+  782,553,348 (2054.7%)  ./stdlib/../stdlib/strtol_l.c:____strtol_l_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+  782,325,191 (2054.1%)  ./stdlib/../stdlib/strtol.c:strtol'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+  782,149,734 (2053.7%)  register.c:____strtol_l_internal'2
+  396,777,946 (1041.8%)  ./string/./string/strcspn.c:strcspn'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+  392,130,954 (1029.6%)  register.c:fgets'2
+  392,127,834 (1029.6%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2
+  392,080,106 (1029.5%)  register.c:line_too_long'2
+  390,899,255 (1026.4%)  register.c:strcspn'2
+  390,740,819 (1026.0%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number'2
+  390,650,037 (1025.7%)  register.c:is_plain_number'2
+  390,286,443 (1024.8%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+   289,868,521 (761.1%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value'2
+   267,290,783 (701.8%)  measures.c:parse_value'2
+    92,509,141 (242.9%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__vfprintf_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    75,923,572 (199.4%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    62,559,099 (164.3%)  ./stdlib/./stdlib/strtod_l.c:____strtod_l_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    38,085,213 (100.0%)  ???:0x0000000000017c40 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+    38,085,210 (100.0%)  ./elf/./elf/rtld.c:_dl_start [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+    37,963,031 (99.68%)  ???:_dl_start
+    37,963,023 (99.68%)  ./elf/./elf/dl-init.c:_dl_init [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+    37,961,961 (99.68%)  ???:(below main) [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    37,961,961 (99.68%)  ???:_dl_init
+    37,961,945 (99.68%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,961,929 (99.68%)  ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,961,926 (99.68%)  ./stdlib/./stdlib/cxa_atexit.c:__internal_atexit [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,961,841 (99.68%)  ./csu/../csu/libc-start.c:__internal_atexit
+    37,961,004 (99.67%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,960,941 (99.67%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial.c:main
+    37,958,595 (99.67%)  secuencial.c:main [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    37,958,573 (99.67%)  ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,958,571 (99.67%)  ./libio/./libio/iofopen.c:__fopen_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    37,955,849 (99.66%)  secuencial.c:__fopen_internal
+    37,955,844 (99.66%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:read_catalogo
+    36,948,889 (97.02%)  secuencial.c:read_catalogo
+    36,948,882 (97.02%)  ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    36,948,040 (97.01%)  ./libio/./libio/iofopen.c:__fopen_internal'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    36,947,657 (97.01%)  secuencial.c:fclose@@GLIBC_2.17
+    36,947,649 (97.01%)  ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    36,947,138 (97.01%)  secuencial.c:__fopen_internal'2
+    36,947,133 (97.01%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c:read_measures
+    33,019,051 (86.70%)  ./libio/./libio/iofgets.c:fgets [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    32,012,166 (84.05%)  measures.c:read_measures [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    32,012,151 (84.05%)  measures.c:skip_header [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    32,011,304 (84.05%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_measures [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    32,011,179 (84.05%)  measures.c:fgets
+    32,011,084 (84.05%)  measures.c:parse_line [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    32,006,989 (84.04%)  measures.c:update_register [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    32,006,247 (84.04%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:update_register
+    30,065,483 (78.94%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long
+    29,888,995 (78.48%)  ./string/./string/strcspn.c:strcspn [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    29,030,587 (76.23%)  ./stdlib/../stdlib/strtol.c:strtol [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    29,016,427 (76.19%)  ./stdlib/../stdlib/strtol_l.c:____strtol_l_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    28,906,593 (75.90%)  measures.c:line_too_long
+    28,727,103 (75.43%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number
+    28,166,653 (73.96%)  measures.c:strcspn
+    27,728,804 (72.81%)  measures.c:____strtol_l_internal
+    27,444,693 (72.06%)  measures.c:is_plain_number
+    26,974,373 (70.83%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value
+    25,716,821 (67.52%)  measures.c:parse_value
+    23,290,941 (61.15%)  utils.c:is_plain_number'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    22,577,738 (59.28%)  utils.c:parse_value'2 [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+    18,394,056 (48.30%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp_l'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    17,704,481 (46.49%)  ./stdlib/./stdlib/strtod.c:strtod [/usr/lib/aarch64-linux-gnu/libc.so.6]
+    17,453,243 (45.83%)  ./stdlib/./stdlib/strtod_l.c:____strtod_l_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     4,934,967 (12.96%)  secuencial.c:read_measures
+     4,934,960 (12.96%)  ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     4,934,291 (12.96%)  secuencial.c:fclose@@GLIBC_2.17'2
+     4,934,287 (12.96%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:print_results
+     4,934,168 (12.96%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:print_results
+     4,934,158 (12.96%)  ./libio/./libio/iofwrite.c:fwrite [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     4,933,514 (12.95%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:fwrite
+     4,933,506 (12.95%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:print_results'2
+     4,933,495 (12.95%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:print_results'2
+     4,933,481 (12.95%)  ./debug/./debug/fprintf_chk.c:__fprintf_chk [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     4,931,316 (12.95%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:__fprintf_chk
+     4,880,998 (12.82%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__vfprintf_internal [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     3,721,504 ( 9.77%)  ./string/./string/strpbrk.c:strpbrk [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     3,678,647 ( 9.66%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     3,673,411 ( 9.65%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp_l [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     2,921,443 ( 7.67%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__printf_fp_l
+     2,734,158 ( 7.18%)  ./stdlib/./stdlib/strtod_l.c:str_to_mpn.part.0.constprop.0 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     2,319,180 ( 6.09%)  ./stdlib/./stdlib/strtod_l.c:round_and_return [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     2,185,416 ( 5.74%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     2,047,741 ( 5.38%)  ./stdio-common/./stdio-common/printf_fp.c:hack_digit'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     2,020,915 ( 5.31%)  ./elf/./elf/do-rel.h:_dl_relocate_object'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+     1,712,592 ( 4.50%)  ./libio/./libio/iopadn.c:_IO_padn [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,627,344 ( 4.27%)  ./stdio-common/./stdio-common/vfprintf-internal.c:_IO_padn
+     1,611,303 ( 4.23%)  ./string/../sysdeps/aarch64/strchr.S:index [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,579,075 ( 4.15%)  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+     1,516,783 ( 3.98%)  ./elf/./elf/rtld.c:dl_main'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+     1,476,642 ( 3.88%)  ./elf/../sysdeps/aarch64/dl-machine.h:_dl_lookup_symbol_x'2
+     1,257,552 ( 3.30%)  utils.c:parse_value [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+     1,175,784 ( 3.09%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__printf_fp_l'2
+     1,130,571 ( 2.97%)  utils.c:____strtod_l_internal
+     1,080,217 ( 2.84%)  ./elf/../elf/dl-sysdep.c:_dl_sysdep_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+     1,070,653 ( 2.81%)  ./libio/./libio/fileops.c:_IO_file_xsputn@@GLIBC_2.17 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,051,683 ( 2.76%)  ./elf/./elf/dl-tunables.c:__GI___tunables_init'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+     1,039,312 ( 2.73%)  ./malloc/./malloc/malloc.c:realloc'2 [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,017,441 ( 2.67%)  register.c:realloc'2
+     1,009,019 ( 2.65%)  ./malloc/./malloc/malloc.c:malloc [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,006,228 ( 2.64%)  register.c:fgets
+     1,006,160 ( 2.64%)  register.c:line_too_long
+     1,006,026 ( 2.64%)  ./string/../sysdeps/aarch64/strcmp.S:strcmp [/usr/lib/aarch64-linux-gnu/libc.so.6]
+     1,005,942 ( 2.64%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:malloc
+     1,005,536 ( 2.64%)  register.c:strcspn
+     1,005,379 ( 2.64%)  register.c:____strtol_l_internal
+     1,005,266 ( 2.64%)  register.c:is_plain_number
+     1,004,817 ( 2.64%)  /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+       843,878 ( 2.22%)  ./elf/./elf/do-rel.h:_dl_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+       842,674 ( 2.21%)  ./malloc/./malloc/malloc.c:realloc [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       842,553 ( 2.21%)  register.c:realloc
+       814,536 ( 2.14%)  ./stdio-common/./stdio-common/printf_fp.c:hack_digit [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       749,340 ( 1.97%)  ./string/../sysdeps/aarch64/multiarch/../strlen.S:__GI_strlen [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       723,389 ( 1.90%)  ./elf/../sysdeps/aarch64/dl-machine.h:_dl_start'2
+       651,288 ( 1.71%)  /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date
+       628,016 ( 1.65%)  ./string/../sysdeps/aarch64/multiarch/../memcpy.S:__GI_memcpy [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       611,185 ( 1.60%)  utils.c:is_valid_date [/home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial]
+       578,204 ( 1.52%)  ./stdlib/./stdlib/lshift.c:__mpn_lshift [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       513,410 ( 1.35%)  ./elf/./elf/dl-tunables.h:__GI___tunables_init'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+       488,330 ( 1.28%)  ./elf/./get-dynamic-info.h:dl_main'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+       487,952 ( 1.28%)  ./elf/./get-dynamic-info.h:_dl_start'2 [/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1]
+       432,773 ( 1.14%)  ./libio/./libio/iogetline.c:_IO_getline [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       426,499 ( 1.12%)  ./libio/./libio/iogetline.c:_IO_getline_info [/usr/lib/aarch64-linux-gnu/libc.so.6]
+       375,408 ( 0.99%)  ./stdlib/../sysdeps/ieee754/dbl-64/mpn2dbl.c:__mpn_construct_double [/usr/lib/aarch64-linux-gnu/libc.so.6]
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: measures.c
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 17 ----------------------------------------
+        .             }
+        .           }
+        .           
+        .           /**
+        .            * Analitza una línia del fitxer de mesures i omple l'estructura Measure
+        .            * (documentació completa a measures.h).
+        .            * Retorna 0 si tot va bé, o -1 en cas d'error (ja informat per stderr).
+        .            */
+   37,744 ( 0.10%)  int parse_line(int num_linea, char *line, Measure *out, int total_registres) {
+    9,436 ( 0.02%)    if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
+    4,071 ( 0.01%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
+        .               print_error_prefix(num_linea);
+        .               fprintf(stderr, "línia massa llarga (supera 511 bytes)\n");
+        .               return -1;
+        .             }
+        .           
+   25,949 ( 0.07%)    line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
+28,880,632 (75.83%)  => ./string/./string/strcspn.c:strcspn (2,359x)
+        .           
+        .             int count = 0;
+        .             char *start = line;
+        .             char *comma;
+        .           
+    4,718 ( 0.01%)    out->id = -1;
+    2,359 ( 0.01%)    out->date = NULL;
+        .             for (int i = 0; i < 24; i++) {
+   16,513 ( 0.04%)      out->present[i] = 0; // Inicialitza totes les hores com a absents
+28,133,627 (73.87%)  => measures.c:parse_line'2 (2,359x)
+        .             }
+        .           
+1,326,677 ( 3.48%)    while ((comma = strchr(start, ',')) != NULL) { // Separa camps delimitats per coma
+289,868,521 (761.1%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value'2 (39,660x)
+28,025,113 (73.59%)  => ./stdlib/../stdlib/strtol.c:strtol (2,359x)
+27,291,358 (71.66%)  => measures.c:parse_line'2 (2,359x)
+26,974,373 (70.83%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value (2,213x)
+1,485,572 ( 3.90%)  => ./string/../sysdeps/aarch64/strchr.S:index (61,334x)
+  208,308 ( 0.55%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date (754x)
+        .               *comma = '\0'; // Marca final del camp actual
+        .               if (count < LIMIT_LINE_DATASET) {
+        .                 if (count == 0) { // Camp 0: ID
+        .                   char *endptr;
+    4,718 ( 0.01%)          long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
+   18,872 ( 0.05%)          if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
+27,721,727 (72.79%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (2,359x)
+        .                     print_error_prefix(num_linea);
+        .                     fprintf(stderr, "ID no enter '%s'\n", start);
+        .                     return -1;
+        .                   }
+    7,077 ( 0.02%)          if (id_val < 0 || id_val >= total_registres) { // Valida rang de l'ID respecte al catàleg
+        .                     print_error_prefix(num_linea);
+        .                     fprintf(stderr, "ID %ld fora de rang del catàleg\n", id_val);
+        .                     return -1;
+        .                   }
+    4,718 ( 0.01%)          out->id = (int)id_val;
+27,418,744 (71.99%)  => measures.c:parse_line'2 (2,359x)
+        .                 } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
+        .                   out->date = start;
+        .                 } else { // Camps 2 a 24: Hores H01 a H23
+        .                   int idx = count - 2;
+        .                   if (start[0] != '\0') {
+   40,268 ( 0.11%)            if (parse_value(start, &out->values[idx]) != 0) {
+        .                       print_error_prefix(num_linea);
+        .                       fprintf(stderr, "valor no vàlid '%s'\n", start);
+        .                       return -1;
+        .                     }
+   85,254 ( 0.22%)            out->present[idx] = 1; // Mesura present
+25,709,898 (67.51%)  => measures.c:parse_line'2 (2,212x)
+        .                   } // Camp buit: es queda a 0 (mesura absent)
+        .                 }
+        .               }
+        .               count++;
+   89,972 ( 0.24%)      start = comma + 1; // Avança al següent token
+        .             }
+        .           
+        .             if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
+        .               int idx = count - 2;
+        .               if (start[0] != '\0') {
+    3,210 ( 0.01%)        if (parse_value(start, &out->values[idx]) != 0) {
+        .                   print_error_prefix(num_linea);
+        .                   fprintf(stderr, "valor no vàlid '%s'\n", start);
+        .                   return -1;
+        .                 }
+    6,420 ( 0.02%)        out->present[idx] = 1; // Mesura present
+      281 ( 0.00%)  => measures.c:parse_line'2 (1x)
+        .               } // Camp buit: es queda a 0 (mesura absent)
+        .             }
+    1,605 ( 0.00%)    count++;
+        .           
+    3,210 ( 0.01%)    if (count != LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
+        .               print_error_prefix(num_linea);
+        .               fprintf(stderr, "s'esperaven %d camps, trobats %d\n", LIMIT_LINE_DATASET, count);
+        .               return -1;
+        .             }
+        .           
+    7,928 ( 0.02%)    if (!is_valid_date(out->date)) { // Valida format AAAA-MM-DD i que la data existeixi
+  442,980 ( 1.16%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date (1,605x)
+        .               print_error_prefix(num_linea);
+        .               fprintf(stderr, "data no vàlida '%s' (format AAAA-MM-DD o dia inexistent)\n", out->date);
+        .               return -1;
+        .             }
+        .             return 0;
+   35,385 ( 0.09%)  }
+        .           
+        9 ( 0.00%)  int skip_header(FILE *dataset) {
+        .             char line[MAX_LINE];
+        .           
+        1 ( 0.00%)    if (fgets(line, sizeof(line), dataset) == NULL) { // Descarta capçalera o detecta fitxer buit
+        .               fprintf(stderr, "Error a la línia 1: fitxer de mesures buit\n");
+        .               return -1;
+        .             }
+        .           
+        4 ( 0.00%)    if (line_too_long(line, sizeof(line))) { // Valida límit de 511 bytes a la capçalera
+       84 ( 0.00%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
+        .               fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
+        .               return -1;
+        .             }
+        .             return 0;
+       11 ( 0.00%)  }
+        .           
+   30,667 ( 0.08%)  void update_register(Register *reg, const Measure *m) {
+  121,290 ( 0.32%)    for (int i = 0; i < 24; i++) {
+   82,342 ( 0.22%)      if (m->present[i]) {
+   29,093 ( 0.08%)        double val = m->values[i];
+   41,171 ( 0.11%)        int hora = i + 1; // Hora de 1 a 24
+        .           
+        .                 // La data ja s'ha validat (10 caràcters), així que cap a DATE_LEN amb el '\0'
+   53,468 ( 0.14%)        if (reg->presents == 0) { // Inicialitza amb la primera mesura vàlida
+      748 ( 0.00%)          reg->min = val;
+    1,697 ( 0.00%)          memcpy(reg->fecha_min, m->date, DATE_LEN);
+      748 ( 0.00%)          reg->hora_min = hora;
+        .           
+      748 ( 0.00%)          reg->max = val;
+        .                   memcpy(reg->fecha_max, m->date, DATE_LEN);
+    1,496 ( 0.00%)          reg->hora_max = hora;
+      705 ( 0.00%)  => measures.c:update_register'2 (1x)
+        .                 } else {
+        .                   // Menor valor o, en cas d'empat, data més antiga o hora menor.
+        .                   // strcmp només es crida si hi ha empat de valor: || i && avaluen d'esquerra a dreta
+        .                   // i s'aturen quan ja saben el resultat (avaluació en curtcircuit)
+  126,536 ( 0.33%)          if (val < reg->min ||
+        .                       (val == reg->min &&
+  488,357 ( 1.28%)               (strcmp(m->date, reg->fecha_min) < 0 ||
+1,561,154 ( 4.10%)  => measures.c:update_register'2 (1,742x)
+  877,016 ( 2.30%)  => ./string/../sysdeps/aarch64/strcmp.S:strcmp (13,051x)
+        .                         (strcmp(m->date, reg->fecha_min) == 0 && hora < reg->hora_min)))) {
+    1,697 ( 0.00%)            reg->min = val;
+        .                     memcpy(reg->fecha_min, m->date, DATE_LEN);
+    3,394 ( 0.01%)            reg->hora_min = hora;
+  736,056 ( 1.93%)  => measures.c:update_register'2 (1,697x)
+        .                   }
+        .           
+        .                   // Major valor o, en cas d'empat, data més antiga o hora menor
+  119,079 ( 0.31%)          if (val > reg->max ||
+        .                       (val == reg->max &&
+   86,852 ( 0.23%)               (strcmp(m->date, reg->fecha_max) < 0 ||
+  650,891 ( 1.71%)  => measures.c:update_register'2 (587x)
+  118,391 ( 0.31%)  => ./string/../sysdeps/aarch64/strcmp.S:strcmp (1,811x)
+        .                         (strcmp(m->date, reg->fecha_max) == 0 && hora < reg->hora_max)))) {
+    2,308 ( 0.01%)            reg->max = val;
+        .                     memcpy(reg->fecha_max, m->date, DATE_LEN);
+    4,616 ( 0.01%)            reg->hora_max = hora;
+  886,360 ( 2.33%)  => measures.c:update_register'2 (2,308x)
+        .                   }
+        .                 }
+   51,374 ( 0.13%)        reg->presents++;
+        .               } else {
+   57,748 ( 0.15%)        reg->ausents++;
+1,845,253 ( 4.85%)  => measures.c:update_register'2 (14,437x)
+        .               }
+        .             }
+   12,944 ( 0.03%)  }
+        .           
+       14 ( 0.00%)  int read_measures(FILE *dataset, Register *registres, int total_registres) {
+        3 ( 0.00%)    if (skip_header(dataset) != 0) {
+32,012,151 (84.05%)  => measures.c:skip_header (1x)
+        .               return -1;
+        .             }
+        .           
+        .             char line[MAX_LINE];
+        4 ( 0.00%)    int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
+32,011,304 (84.05%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_measures (1x)
+    2,362 ( 0.01%)    while (fgets(line, sizeof(line), dataset) != NULL) {
+    2,359 ( 0.01%)      num_linea++;
+        .           
+        .               Measure measure; // parse_line l'inicialitza
+   14,156 ( 0.04%)      if (parse_line(num_linea, line, &measure, total_registres) != 0) {
+32,011,084 (84.05%)  => measures.c:parse_line (1x)
+        .                 return -1;
+        .               }
+        .           
+        .               // Accés directe: el catàleg garanteix registres[id].id == id
+    9,436 ( 0.02%)      update_register(&registres[measure.id], &measure);
+32,006,989 (84.04%)  => measures.c:update_register (1x)
+        .             }
+        .             return 0;
+       14 ( 0.00%)  }
 
 --------------------------------------------------------------------------------
 -- Auto-annotated source: utils.c
@@ -170,9 +375,9 @@ Ir
       .           #include <string.h>
       .           
   9,436 ( 0.02%)  int is_valid_date(const char *date) {
-450,773 ( 1.05%)    if (date == NULL || strlen(date) != 10) return 0; // Comprova longitud de 10 caràcters
- 94,360 ( 0.22%)  => ./ctype/../include/ctype.h:__ctype_b_loc (18,872x)
- 49,539 ( 0.12%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (2,359x)
+450,773 ( 1.18%)    if (date == NULL || strlen(date) != 10) return 0; // Comprova longitud de 10 caràcters
+ 94,360 ( 0.25%)  => ./ctype/../include/ctype.h:__ctype_b_loc (18,872x)
+ 49,539 ( 0.13%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (2,359x)
   7,077 ( 0.02%)  => utils.c:is_valid_date'2 (2,359x)
       .           
       .             if (date[4] != '-' || date[7] != '-') return 0; // Comprova separadors de guió (AAAA-MM-DD)
@@ -195,32 +400,32 @@ Ir
   7,077 ( 0.02%)  }
       .           
  15,675 ( 0.04%)  int line_too_long(const char *line, size_t size) {
- 37,620 ( 0.09%)    size_t len = strlen(line);
-112,593 ( 0.26%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (2,361x)
+ 37,620 ( 0.10%)    size_t len = strlen(line);
+112,593 ( 0.30%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (2,361x)
       .             return len == size - 1 && line[len - 1] != '\n';
       .           }
       .           
-180,024 ( 0.42%)  int is_plain_number(const char *s) {
-135,136 ( 0.31%)    if (s[0] == '-') s++;                        // Signe negatiu opcional
-855,232 ( 1.99%)    if (!isdigit((unsigned char)s[0])) return 0; // Ha de començar per dígit
-203,984 ( 0.47%)  => ./string/./string/strpbrk.c:strpbrk (2,360x)
+180,024 ( 0.47%)  int is_plain_number(const char *s) {
+135,136 ( 0.35%)    if (s[0] == '-') s++;                        // Signe negatiu opcional
+855,232 ( 2.25%)    if (!isdigit((unsigned char)s[0])) return 0; // Ha de començar per dígit
+203,984 ( 0.54%)  => ./string/./string/strpbrk.c:strpbrk (2,360x)
  11,800 ( 0.03%)  => ./ctype/../include/ctype.h:__ctype_b_loc (2,360x)
- 90,012 ( 0.21%)    return strpbrk(s, "xX") == NULL;             // Rebutja hexadecimal ("0x1A")
-135,018 ( 0.31%)  }
+ 90,012 ( 0.24%)    return strpbrk(s, "xX") == NULL;             // Rebutja hexadecimal ("0x1A")
+135,018 ( 0.35%)  }
       .           
-502,476 ( 1.17%)  int parse_value(const char *field, double *out) {
- 83,746 ( 0.19%)    if (!is_plain_number(field)) return -1; // Format numèric estricte (sense espais, '+' ni hexadecimal)
-1,228,783 ( 2.86%)  => utils.c:is_plain_number'2 (2,213x)
+502,476 ( 1.32%)  int parse_value(const char *field, double *out) {
+ 83,746 ( 0.22%)    if (!is_plain_number(field)) return -1; // Format numèric estricte (sense espais, '+' ni hexadecimal)
+1,228,783 ( 3.23%)  => utils.c:is_plain_number'2 (2,213x)
       .             char *endptr;
-586,222 ( 1.36%)    errno = 0;
-17,704,481 (41.21%)  => ./stdlib/./stdlib/strtod.c:strtod (41,873x)
-209,365 ( 0.49%)  => ./csu/./csu/errno-loc.c:__errno_location (41,873x)
+586,222 ( 1.54%)    errno = 0;
+17,704,481 (46.49%)  => ./stdlib/./stdlib/strtod.c:strtod (41,873x)
+209,365 ( 0.55%)  => ./csu/./csu/errno-loc.c:__errno_location (41,873x)
       .             double val = strtod(field, &endptr); // Conversió estricta a double finit
-544,349 ( 1.27%)    if (endptr == field || *endptr != '\0' || !isfinite(val) || errno == ERANGE)
+544,349 ( 1.43%)    if (endptr == field || *endptr != '\0' || !isfinite(val) || errno == ERANGE)
       .               return -1;
- 41,873 ( 0.10%)    *out = val;
- 41,873 ( 0.10%)    return 0;
-502,476 ( 1.17%)  }
+ 41,873 ( 0.11%)    *out = val;
+ 41,873 ( 0.11%)    return 0;
+502,476 ( 1.32%)  }
       .           
       .           int parse_positive_int(const char *s, int *out) {
       .             if (!isdigit((unsigned char)s[0])) return -1; // Només dígits: rebutja buit, espais, '+' i '-'
@@ -230,279 +435,6 @@ Ir
       .             if (*endptr != '\0' || errno == ERANGE || val <= 0 || val > INT_MAX)
       .               return -1; // Enter incomplet, fora de rang o no positiu
 -- line 67 ----------------------------------------
-
---------------------------------------------------------------------------------
--- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c
---------------------------------------------------------------------------------
-  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c
-
---------------------------------------------------------------------------------
--- Auto-annotated source: secuencial.c
---------------------------------------------------------------------------------
-Ir          
-
--- line 4 ----------------------------------------
- .           #include <stdlib.h>
- .           
- .           /**
- .            * Versió seqüencial. Ús: ./secuencial <catalogo> <dataset>
- .            * Carrega el catàleg, recorre el fitxer de mesures una sola vegada i
- .            * imprimeix la taula de resultats per stdout. Els errors s'informen per
- .            * stderr i el programa acaba amb EXIT_FAILURE, alliberant abans els recursos.
- .            */
-11 ( 0.00%)  int main(int argc, char **argv) {
- 2 ( 0.00%)    if (argc != 3) { // Valida exactament 2 arguments (catàleg i mesures)
- .               fprintf(stderr, "Ús: %s <catalogo> <dataset>\n", argv[0]);
- .               exit(EXIT_FAILURE);
- .             }
- .           
-10 ( 0.00%)    FILE *catalogo = fopen(argv[1], "r"); // Obre fitxer de catàleg
-42,830,413 (99.71%)  => ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17 (1x)
- 1 ( 0.00%)    if (!catalogo) {
- .               fprintf(stderr, "Error obrint el catàleg '%s': ", argv[1]);
- .               perror(NULL);
- .               exit(EXIT_FAILURE);
- .             }
- .           
- 1 ( 0.00%)    int total_registres = 0;
- 3 ( 0.00%)    Register *registres = read_catalogo(catalogo, &total_registres); // Llegeix el catàleg d'estacions
-42,827,684 (99.70%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:read_catalogo (1x)
- 6 ( 0.00%)    fclose(catalogo); // El catàleg ja no es necessita: es tanca tant si hi ha error com si no
-41,820,722 (97.35%)  => ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17 (1x)
- 1 ( 0.00%)    if (!registres) {
- .               exit(EXIT_FAILURE);
- .             }
- .           
- 8 ( 0.00%)    FILE *dataset = fopen(argv[2], "r"); // Obre fitxer de mesures
-41,819,489 (97.35%)  => ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17'2 (1x)
- 1 ( 0.00%)    if (!dataset) {
- .               fprintf(stderr, "Error obrint el fitxer de mesures '%s': ", argv[2]);
- .               perror(NULL);
- .               free_registers(registres);
- .               exit(EXIT_FAILURE);
- .             }
- .           
- .             // Processa les mesures i extreu extrems
- 4 ( 0.00%)    int status = read_measures(dataset, registres, total_registres);
-41,818,973 (97.35%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c:read_measures (1x)
- 6 ( 0.00%)    fclose(dataset); // Tanca fitxer de mesures
-4,934,960 (11.49%)  => ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17'2 (1x)
- .           
- 1 ( 0.00%)    if (status == 0) {
- 4 ( 0.00%)      print_results(registres, total_registres); // Imprimeix el resum TSV per stdout (només si no hi ha error)
-109 ( 0.00%)  => secuencial.c:main'2 (1x)
- .             }
- .           
- 2 ( 0.00%)    free_registers(registres); // Allibera la memòria dinàmica utilitzada
-107 ( 0.00%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:free_registers (1x)
- 2 ( 0.00%)    return status == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
-12 ( 0.00%)  }
-
---------------------------------------------------------------------------------
--- Auto-annotated source: measures.c
---------------------------------------------------------------------------------
-Ir                 
-
--- line 16 ----------------------------------------
-        .               fprintf(stderr, "Error: ");
-        .             }
-        .           }
-        .           
-        .           /*
-        .           * Processa una línia del fitxer de mesures i omple l'estructura Measure.
-        .           * Retorna 0 si tot va bé, o -1 en cas d'error
-        .           */
-   37,744 ( 0.09%)  int parse_line(int num_linea, char* line, Measure* out, int total_registres) {
-        .           
-    9,436 ( 0.02%)    if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
-    4,071 ( 0.01%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
-        .               print_error_prefix(num_linea);
-        .               fprintf(stderr, "línia massa llarga (supera 511 bytes)\n");
-        .               return -1;
-        .             }
-        .           
-   25,949 ( 0.06%)      line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de salt de línia
-28,880,632 (67.23%)  => ./string/./string/strcspn.c:strcspn (2,359x)
-        .           
-        .               int count = 0;
-        .               char *start = line;
-        .               char *comma;
-        .           
-    4,718 ( 0.01%)      out->id = -1;
-    2,359 ( 0.01%)      out->date = NULL;
-        .               for (int i = 0; i < 24; i++) {
-   16,513 ( 0.04%)        out->present[i] = 0; // Inicialitza totes les hores com a absents
-28,133,627 (65.49%)  => measures.c:parse_line'2 (2,359x)
-        .               }
-        .           
-1,326,677 ( 3.09%)      while ((comma = strchr(start, ',')) != NULL) { // Separa camps delimitats per coma
-289,868,521 (674.8%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value'2 (39,660x)
-28,025,113 (65.24%)  => ./stdlib/../stdlib/strtol.c:strtol (2,359x)
-27,291,358 (63.53%)  => measures.c:parse_line'2 (2,359x)
-26,974,373 (62.79%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:parse_value (2,213x)
-1,485,572 ( 3.46%)  => ./string/../sysdeps/aarch64/strchr.S:index (61,334x)
-  208,308 ( 0.48%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date (754x)
-        .                 *comma = '\0'; // Marca final del camp actual
-        .                 if (count < LIMIT_LINE_DATASET) {
-        .                   if (count == 0) { // Camp 0: ID
-        .                     char *endptr;
-    4,718 ( 0.01%)            long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
-   18,872 ( 0.04%)            if (!is_plain_number(start) || endptr == start || *endptr != '\0') {
-27,721,727 (64.53%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (2,359x)
-        .                       print_error_prefix(num_linea);
-        .                       fprintf(stderr, "ID no enter '%s'\n", start);
-        .                       return -1;
-        .                     }
-    7,077 ( 0.02%)            if (id_val < 0 || id_val >= total_registres) { // Valida rang de l'ID respecte al catàleg
-        .                       print_error_prefix(num_linea);
-        .                       fprintf(stderr, "ID %ld fora de rang del catàleg\n", id_val);
-        .                       return -1;
-        .                     }
-    4,718 ( 0.01%)            out->id = (int)id_val;
-27,418,744 (63.83%)  => measures.c:parse_line'2 (2,359x)
-        .                   } else if (count == 1) { // Camp 1: Data (AAAA-MM-DD)
-        .                     out->date = start;
-        .                   } else { // Camps 2 a 24: Hores H01 a H23
-        .                     int idx = count - 2;
-        .                     if (start[0] != '\0') {
-   40,268 ( 0.09%)              if (parse_value(start, &out->values[idx]) != 0) {
-        .                         print_error_prefix(num_linea);
-        .                         fprintf(stderr, "valor no vàlid '%s'\n", start);
-        .                         return -1;
-        .                       }
-   85,254 ( 0.20%)              out->present[idx] = 1; // Mesura present
-25,709,898 (59.85%)  => measures.c:parse_line'2 (2,212x)
-        .                     } // Camp buit: es queda a 0 (mesura absent)
-        .                   }
-        .                 }
-        .                 count++;
-   89,972 ( 0.21%)        start = comma + 1; // Avança al següent token
-        .               }
-        .           
-        .               if (count < LIMIT_LINE_DATASET && count >= 2) { // Processa l'últim camp (H24)
-        .                 int idx = count - 2;
-        .                 if (start[0] != '\0') {
-    3,210 ( 0.01%)          if (parse_value(start, &out->values[idx]) != 0) {
-        .                     print_error_prefix(num_linea);
-        .                     fprintf(stderr, "valor no vàlid '%s'\n", start);
-        .                     return -1;
-        .                   }
-    6,420 ( 0.01%)          out->present[idx] = 1; // Mesura present
-      281 ( 0.00%)  => measures.c:parse_line'2 (1x)
-        .                 } // Camp buit: es queda a 0 (mesura absent)
-        .           
-        .               }
-    1,605 ( 0.00%)      count++;
-        .           
-    3,210 ( 0.01%)      if (count != LIMIT_LINE_DATASET) { // Valida que la fila tingui exactament 26 camps
-        .                 print_error_prefix(num_linea);
-        .                 fprintf(stderr, "s'esperaven %d camps, trobats %d\n", LIMIT_LINE_DATASET, count);
-        .                 return -1;
-        .               }
-        .           
-    7,928 ( 0.02%)      if (!is_valid_date(out->date)) { // Valida calendari i format AAAA-MM-DD
-  442,980 ( 1.03%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_valid_date (1,605x)
-        .                 print_error_prefix(num_linea);
-        .                 fprintf(stderr, "format de data incorrecte '%s' (s'esperava AAAA-MM-DD)\n", out->date);
-        .                 return -1;
-        .               }
-        .               return 0;
-   35,385 ( 0.08%)  }
-        .           
-        9 ( 0.00%)  int skip_header(FILE *dataset) {
-        .             char line[MAX_LINE];
-        .           
-        1 ( 0.00%)    if (fgets(line, sizeof(line), dataset) == NULL) { // Descarta capçalera o detecta fitxer buit
-        .               fprintf(stderr, "Error a la línia 1: fitxer de mesures buit\n");
-        .               return -1;
-        .             }
-        .           
-        4 ( 0.00%)    if (line_too_long(line, sizeof(line))) { // Valida límit de 511 bytes a la capçalera
-       84 ( 0.00%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
-        .               fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
-        .               return -1;
-        .             }
-        .             return 0;
-       11 ( 0.00%)  }
-        .           
-   30,667 ( 0.07%)  void update_register(Register *reg, const Measure *m) {
-   56,151 ( 0.13%)    for (int i = 0; i < 24; i++) {
-   40,604 ( 0.09%)      if (m->present[i]) {
-    8,580 ( 0.02%)        double val = m->values[i];
-   20,302 ( 0.05%)        int hora = i + 1; // Hora de 1 a 24
-        .           
-        .                 // La data ja s'ha validat (10 caràcters), així que cap a DATE_LEN amb el '\0'
-   12,442 ( 0.03%)        if (reg->presents == 0) { // Inicialitza amb la primera mesura vàlida
-      748 ( 0.00%)          reg->min = val;
-    8,580 ( 0.02%)          memcpy(reg->fecha_min, m->date, DATE_LEN);
-      748 ( 0.00%)          reg->hora_min = hora;
-        .           
-      748 ( 0.00%)          reg->max = val;
-    2,359 ( 0.01%)          memcpy(reg->fecha_max, m->date, DATE_LEN);
-    1,496 ( 0.00%)          reg->hora_max = hora;
-      699 ( 0.00%)  => measures.c:update_register'2 (1x)
-        .                 } 
-        .                 else {
-  966,447 ( 2.25%)          int cmp_min = strcmp(m->date, reg->fecha_min); // Desempat temporal de dates
-9,727,017 (22.64%)  => measures.c:update_register'2 (4,490x)
-3,351,860 ( 7.80%)  => ./string/../sysdeps/aarch64/strcmp.S:strcmp (51,247x)
-        .                   if (val < reg->min ||
-        .                       (val == reg->min &&
-        .                        (cmp_min < 0 || (cmp_min == 0 && hora < reg->hora_min)))) { // Menor valor, data antiga o hora menor
-        .                     reg->min = val;
-        .                     memcpy(reg->fecha_min, m->date, DATE_LEN);
-        .                     reg->hora_min = hora;
-        .                   }
-        .           
-  606,314 ( 1.41%)          int cmp_max = strcmp(m->date, reg->fecha_max); // Desempat temporal de dates
-4,184,370 ( 9.74%)  => measures.c:update_register'2 (2,200x)
-2,023,878 ( 4.71%)  => ./string/../sysdeps/aarch64/strcmp.S:strcmp (31,003x)
-        .                   if (val > reg->max ||
-        .                       (val == reg->max &&
-        .                        (cmp_max < 0 || (cmp_max == 0 && hora < reg->hora_max)))) { // Major valor, data antiga o hora menor
-        .                     reg->max = val;
-        .                     memcpy(reg->fecha_max, m->date, DATE_LEN);
-        .                     reg->hora_max = hora;
-        .                   }
-        .                 }
-    7,948 ( 0.02%)        reg->presents++;
-        .               } 
-        .               else {
-   56,324 ( 0.13%)        reg->ausents++;
-2,372,744 ( 5.52%)  => measures.c:update_register'2 (14,081x)
-        .               }
-        .             }
-    6,192 ( 0.01%)  }
-        .           
-       14 ( 0.00%)  int read_measures(FILE *dataset, Register *registres, int total_registres) {
-        3 ( 0.00%)    if (skip_header(dataset) != 0) {
-36,883,991 (85.86%)  => measures.c:skip_header (1x)
-        .               return -1;
-        .             }
-        .           
-        .             char line[MAX_LINE];
-        4 ( 0.00%)    int num_linea = 1; // Comptador de línies (la capçalera és la línia 1)
-36,883,144 (85.86%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_measures (1x)
-    2,362 ( 0.01%)    while (fgets(line, sizeof(line), dataset) != NULL) {
-    2,359 ( 0.01%)      num_linea++;
-        .           
-        .               Measure measure; // parse_line l'inicialitza
-   14,156 ( 0.03%)      if (parse_line(num_linea, line, &measure, total_registres) != 0) {
-36,882,924 (85.86%)  => measures.c:parse_line (1x)
-        .                 return -1;
-        .               }
-        .           
-        .               // Accés directe: el catàleg garanteix registres[id].id == id
-    9,436 ( 0.02%)      update_register(&registres[measure.id], &measure);
-36,878,829 (85.85%)  => measures.c:update_register (1x)
-        .             }
-        .             return 0;
-       14 ( 0.00%)  }
-
---------------------------------------------------------------------------------
--- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c
---------------------------------------------------------------------------------
-  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c
 
 --------------------------------------------------------------------------------
 -- Auto-annotated source: /usr/include/aarch64-linux-gnu/bits/stdio2.h
@@ -518,8 +450,8 @@ Ir
      .           __fortify_function int
      .           fprintf (FILE *__restrict __stream, const char *__restrict __fmt, ...)
      .           {
-14,594 ( 0.03%)    return __fprintf_chk (__stream, __USE_FORTIFY_LEVEL - 1, __fmt,
-4,934,158 (11.49%)  => ./libio/./libio/iofwrite.c:fwrite (1x)
+14,594 ( 0.04%)    return __fprintf_chk (__stream, __USE_FORTIFY_LEVEL - 1, __fmt,
+4,934,158 (12.96%)  => ./libio/./libio/iofwrite.c:fwrite (1x)
      .           			__va_arg_pack ());
      .           }
      .           
@@ -538,9 +470,9 @@ Ir
      .           {
      .             size_t sz = __glibc_objsize (__s);
      .             if (__glibc_safe_or_unknown_len (__n, sizeof (char), sz))
-25,873 ( 0.06%)      return __fgets_alias (__s, __n, __stream);
-1,006,934 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets (1x)
-1,004,808 ( 2.34%)  => ./libio/./libio/iofgets.c:fgets'2 (1x)
+25,873 ( 0.07%)      return __fgets_alias (__s, __n, __stream);
+1,006,934 ( 2.64%)  => ./libio/./libio/iofgets.c:fgets (1x)
+1,004,808 ( 2.64%)  => ./libio/./libio/iofgets.c:fgets'2 (1x)
      .             if (__glibc_unsafe_len (__n, sizeof (char), sz))
      .               return __fgets_chk_warn (__s, sz, __n, __stream);
      .             return __fgets_chk (__s, sz, __n, __stream);
@@ -550,11 +482,6 @@ Ir
      .           			   size_t __size, size_t __n,
      .           			   FILE *__restrict __stream) __wur;
 -- line 274 ----------------------------------------
-
---------------------------------------------------------------------------------
--- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c
---------------------------------------------------------------------------------
-  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c
 
 --------------------------------------------------------------------------------
 -- Auto-annotated source: register.c
@@ -590,7 +517,7 @@ Ir
       .               return NULL;
       .             }
       4 ( 0.00%)    if (line_too_long(line, MAX_LINE)) { // Valida límit de 511 bytes a la capçalera
-1,006,224 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
+1,006,224 ( 2.64%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long (1x)
       .               fprintf(stderr, "Error a la línia 1: línia massa llarga (supera 511 bytes)\n");
       .               return NULL;
       .             }
@@ -598,7 +525,7 @@ Ir
       9 ( 0.00%)    int capacity = 128; // Capacitat inicial del vector dinàmic
       .             int num_registres = 0;
       7 ( 0.00%)    Register *registres = malloc(capacity * sizeof(Register)); // Reserva memòria per als registres
-1,006,153 ( 2.34%)  => ./malloc/./malloc/malloc.c:malloc (1x)
+1,006,153 ( 2.64%)  => ./malloc/./malloc/malloc.c:malloc (1x)
       2 ( 0.00%)    if (!registres) {
       .               perror("Error assignant memòria per al catàleg");
       .               return NULL;
@@ -608,22 +535,22 @@ Ir
     775 ( 0.00%)    while (fgets(line, sizeof(line), catalogo) != NULL) {
       .               num_linea++;
   5,418 ( 0.01%)      if (line_too_long(line, MAX_LINE)) { // Comprova que la línia no superi 511 bytes
-392,127,834 (912.8%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2 (774x)
+392,127,834 (1029.6%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:line_too_long'2 (774x)
       .                 fprintf(stderr, "Error a la línia %d: línia massa llarga (supera 511 bytes)\n", num_linea);
       .                 free_registers(registres);
       .                 return NULL;
       .               }
-  6,195 ( 0.01%)      line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de final de línia
-391,065,911 (910.4%)  => ./string/./string/strcspn.c:strcspn'2 (773x)
-1,005,681 ( 2.34%)  => ./string/./string/strcspn.c:strcspn (1x)
+  6,195 ( 0.02%)      line[strcspn(line, "\r\n")] = '\0'; // Trunca caràcters de final de línia
+391,065,911 (1026.8%)  => ./string/./string/strcspn.c:strcspn'2 (773x)
+1,005,681 ( 2.64%)  => ./string/./string/strcspn.c:strcspn (1x)
       .           
   2,322 ( 0.01%)      if (num_registres >= capacity) { // Duplica la capacitat si s'omple el buffer
       9 ( 0.00%)        capacity *= 2;
      21 ( 0.00%)        Register *tmp = realloc(registres, capacity * sizeof(Register));
-1,028,361 ( 2.39%)  => ./malloc/./malloc/malloc.c:realloc'2 (2x)
-842,674 ( 1.96%)  => ./malloc/./malloc/malloc.c:realloc (1x)
+1,028,361 ( 2.70%)  => ./malloc/./malloc/malloc.c:realloc'2 (2x)
+842,674 ( 2.21%)  => ./malloc/./malloc/malloc.c:realloc (1x)
       9 ( 0.00%)        if (!tmp) {
-842,550 ( 1.96%)  => register.c:read_catalogo'2 (1x)
+842,550 ( 2.21%)  => register.c:read_catalogo'2 (1x)
       .                   perror("Error reassignant memòria per al catàleg");
       .                   free_registers(registres);
       .                   return NULL;
@@ -638,22 +565,22 @@ Ir
     774 ( 0.00%)      char *start = line;
       .               char *comma;
       .           
-114,552 ( 0.27%)      while ((comma = strchr(start, ',')) != NULL) { // Separa camps per coma
-782,325,191 (1821.2%)  => ./stdlib/../stdlib/strtol.c:strtol'2 (1,547x)
-393,423,137 (915.9%)  => register.c:read_catalogo'2 (777x)
-390,286,443 (908.6%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 (773x)
-1,005,474 ( 2.34%)  => ./stdlib/../stdlib/strtol.c:strtol (1x)
-1,004,817 ( 2.34%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo (1x)
-125,476 ( 0.29%)  => ./string/../sysdeps/aarch64/strchr.S:index (4,644x)
- 32,508 ( 0.08%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (1,548x)
- 28,638 ( 0.07%)  => ./debug/./debug/memcpy_chk.c:__memcpy_chk (1,548x)
+114,552 ( 0.30%)      while ((comma = strchr(start, ',')) != NULL) { // Separa camps per coma
+782,325,191 (2054.1%)  => ./stdlib/../stdlib/strtol.c:strtol'2 (1,547x)
+393,423,137 (1033.0%)  => register.c:read_catalogo'2 (777x)
+390,286,443 (1024.8%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo'2 (773x)
+1,005,474 ( 2.64%)  => ./stdlib/../stdlib/strtol.c:strtol (1x)
+1,004,817 ( 2.64%)  => /usr/include/aarch64-linux-gnu/bits/stdio2.h:read_catalogo (1x)
+125,476 ( 0.33%)  => ./string/../sysdeps/aarch64/strchr.S:index (4,644x)
+ 32,508 ( 0.09%)  => ./string/../sysdeps/aarch64/multiarch/strlen_asimd.S:__strlen_asimd (1,548x)
+ 28,638 ( 0.08%)  => ./debug/./debug/memcpy_chk.c:__memcpy_chk (1,548x)
       .                 *comma = '\0'; // Marca final del camp actual
       .                 if (count < LIMIT_LINE_CATALOGO) {
       .                   if (count == 0) { // Camp 0: ID
       .                     char *endptr;
     774 ( 0.00%)            long id_val = strtol(start, &endptr, 10); // Conversió estricta a enter
   7,740 ( 0.02%)            if (!is_plain_number(start) || endptr == start || *endptr != '\0' || id_val < 0) {
-1,005,376 ( 2.34%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (1x)
+1,005,376 ( 2.64%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c:is_plain_number (1x)
       .                       fprintf(stderr, "Error a la línia %d: ID invàlid al catàleg '%s'\n", num_linea, start);
       .                       free_registers(registres);
       .                       return NULL;
@@ -668,7 +595,7 @@ Ir
       .                       return NULL;
       .                     }
   1,548 ( 0.00%)            reg->id = (int)id_val;
-1,005,254 ( 2.34%)  => register.c:read_catalogo'2 (1x)
+1,005,254 ( 2.64%)  => register.c:read_catalogo'2 (1x)
       .                   } else if (count == 1) { // Camp 1: CODI_EOI
       .                     if (strlen(start) >= sizeof(reg->codi_eoi)) { // Evita truncar el camp en silenci
       .                       fprintf(stderr, "Error a la línia %d: CODI_EOI massa llarg (màx. %zu caràcters)\n",
@@ -686,7 +613,7 @@ Ir
       .                       return NULL;
       .                     }
   1,548 ( 0.00%)            reg->magnitud = (int)mag_val;
-391,401,178 (911.1%)  => register.c:read_catalogo'2 (774x)
+391,401,178 (1027.7%)  => register.c:read_catalogo'2 (774x)
       .                   }
       .                 }
   2,322 ( 0.01%)        count++;
@@ -743,6 +670,83 @@ Ir
       .           }
 
 --------------------------------------------------------------------------------
+-- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c
+--------------------------------------------------------------------------------
+  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/utils.c
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c
+--------------------------------------------------------------------------------
+  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: secuencial.c
+--------------------------------------------------------------------------------
+Ir          
+
+-- line 4 ----------------------------------------
+ .           #include <stdlib.h>
+ .           
+ .           /**
+ .            * Versió seqüencial. Ús: ./secuencial <catalogo> <dataset>
+ .            * Carrega el catàleg, recorre el fitxer de mesures una sola vegada i
+ .            * imprimeix la taula de resultats per stdout. Els errors s'informen per
+ .            * stderr i el programa acaba amb EXIT_FAILURE, alliberant abans els recursos.
+ .            */
+11 ( 0.00%)  int main(int argc, char **argv) {
+ 2 ( 0.00%)    if (argc != 3) { // Valida exactament 2 arguments (catàleg i mesures)
+ .               fprintf(stderr, "Ús: %s <catalogo> <dataset>\n", argv[0]);
+ .               exit(EXIT_FAILURE);
+ .             }
+ .           
+10 ( 0.00%)    FILE *catalogo = fopen(argv[1], "r"); // Obre fitxer de catàleg
+37,958,573 (99.67%)  => ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17 (1x)
+ 1 ( 0.00%)    if (!catalogo) {
+ .               fprintf(stderr, "Error obrint el catàleg '%s': ", argv[1]);
+ .               perror(NULL);
+ .               exit(EXIT_FAILURE);
+ .             }
+ .           
+ 1 ( 0.00%)    int total_registres = 0;
+ 3 ( 0.00%)    Register *registres = read_catalogo(catalogo, &total_registres); // Llegeix el catàleg d'estacions
+37,955,844 (99.66%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:read_catalogo (1x)
+ 6 ( 0.00%)    fclose(catalogo); // El catàleg ja no es necessita: es tanca tant si hi ha error com si no
+36,948,882 (97.02%)  => ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17 (1x)
+ 1 ( 0.00%)    if (!registres) {
+ .               exit(EXIT_FAILURE);
+ .             }
+ .           
+ 8 ( 0.00%)    FILE *dataset = fopen(argv[2], "r"); // Obre fitxer de mesures
+36,947,649 (97.01%)  => ./libio/./libio/iofopen.c:fopen@@GLIBC_2.17'2 (1x)
+ 1 ( 0.00%)    if (!dataset) {
+ .               fprintf(stderr, "Error obrint el fitxer de mesures '%s': ", argv[2]);
+ .               perror(NULL);
+ .               free_registers(registres);
+ .               exit(EXIT_FAILURE);
+ .             }
+ .           
+ .             // Processa les mesures i extreu extrems
+ 4 ( 0.00%)    int status = read_measures(dataset, registres, total_registres);
+36,947,133 (97.01%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/measures.c:read_measures (1x)
+ 6 ( 0.00%)    fclose(dataset); // Tanca fitxer de mesures
+4,934,960 (12.96%)  => ./libio/./libio/iofclose.c:fclose@@GLIBC_2.17'2 (1x)
+ .           
+ 1 ( 0.00%)    if (status == 0) {
+ 4 ( 0.00%)      print_results(registres, total_registres); // Imprimeix el resum TSV per stdout (només si no hi ha error)
+109 ( 0.00%)  => secuencial.c:main'2 (1x)
+ .             }
+ .           
+ 2 ( 0.00%)    free_registers(registres); // Allibera la memòria dinàmica utilitzada
+107 ( 0.00%)  => /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c:free_registers (1x)
+ 2 ( 0.00%)    return status == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+12 ( 0.00%)  }
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c
+--------------------------------------------------------------------------------
+  No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/register.c
+
+--------------------------------------------------------------------------------
 -- Auto-annotated source: /home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial.c
 --------------------------------------------------------------------------------
   No information has been collected for /home/oslabadmin/Desktop/P4_Marc_Verges/src/secuencial.c
@@ -774,6 +778,7 @@ The following files chosen for auto-annotation could not be found:
   ./stdio-common/./stdio-common/vfprintf-internal.c
   ./stdlib/../stdlib/strtol.c
   ./stdlib/../stdlib/strtol_l.c
+  ./stdlib/../sysdeps/ieee754/dbl-64/mpn2dbl.c
   ./stdlib/./stdlib/cxa_atexit.c
   ./stdlib/./stdlib/lshift.c
   ./stdlib/./stdlib/strtod.c
@@ -788,5 +793,5 @@ The following files chosen for auto-annotation could not be found:
 --------------------------------------------------------------------------------
 Ir                 
 --------------------------------------------------------------------------------
-8,017,798 (18.66%)  events annotated
+7,509,521 (19.72%)  events annotated
 
