@@ -1,21 +1,22 @@
-# Dades grans
-# Dades grans
+# Dades grans (no s'inclouen a l'entrega)
 XVPCA.csv
-data/XVPCA.csv
 
 # Binaris i fitxers objecte
 secuencial
-secuencial.o
+paralelo
+prodcons
 *.o
+
+# Fitxers de Callgrind i Valgrind
+callgrind.out*
+vgcore.*
 
 # Fitxers de sistema
 .DS_Store
-data/XVPCA.csv
 
-# Binaris i fitxers objecte
-secuencial
-secuencial.o
-*.o
+# Fitxers de configuració de l'IDE
+.idea/
+.vscode/
 
-# Fitxers de sistema
-.DS_Store
+# Altres
+TODO.txt
