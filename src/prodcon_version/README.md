@@ -1,7 +1,7 @@
 # Pràctica 4: Projecte de Programació Concurrent (Sistemes Operatius 2)
-## Versió Paral·lela (`paralelo`)
+## Versió Productor–Consumidor (`prodcons`)
 
-Aquesta versió analitza les mesures de qualitat de l'aire de les estacions de Catalunya amb H fils POSIX que comparteixen la lectura del fitxer de mesures, a partir del catàleg d'estacions/magnituds (`catalogo.csv`) i els fitxers de mesures (`XVPCA.csv` / `XVPCA_small.csv`). La sortida és idèntica a la de la versió seqüencial.
+Aquesta versió analitza les mesures de qualitat de l'aire de les estacions de Catalunya amb el paradigma productor–consumidor: el fil principal (únic productor) llegeix el fitxer de mesures en blocs de fins a N files i els insereix en un búfer circular de B blocs, protegit per un monitor, d'on H fils consumidors els extreuen per processar-los. Parteix del catàleg d'estacions/magnituds (`catalogo.csv`) i els fitxers de mesures (`XVPCA.csv` / `XVPCA_small.csv`). La sortida és idèntica a la de la versió seqüencial.
 
 ---
 
@@ -9,7 +9,7 @@ Aquesta versió analitza les mesures de qualitat de l'aire de les estacions de C
 
 El codi està dissenyat de manera modular dividit en capçaleres (`.h`) i fitxers d'implementació (`.c`):
 
-* **`paralelo.c`**: Punt d'entrada del programa (`main`). Valida els arguments (H i N enters positius), carrega el catàleg, obre el fitxer de mesures, crea els H fils treballadors, n'espera la finalització, imprimeix els resultats i allibera tots els recursos.
+* **`prodcons.c`**: Punt d'entrada del programa (`main`). Valida els arguments (H, N i B enters positius), carrega el catàleg, obre el fitxer de mesures, crea els H fils consumidors, actua com a productor llegint els blocs i inserint-los al búfer, tanca el monitor en acabar la lectura, espera els consumidors, imprimeix els resultats i allibera tots els recursos.
 * **`register.h` / `register.c`**: Gestiona l'estructura `Register`, la càrrega dinàmica del catàleg a memòria (`read_catalogo`), la impressió dels resultats en format TSV segons l'especificació (`print_results`) i l'alliberament de la memòria (`free_registers`).
 * **`measures.h` / `measures.c`**: Gestiona l'estructura `Measure`. Descarta la capçalera (`skip_header`), analitza una línia sense estat compartit (`parse_line`) i actualitza el registre d'un ID amb els mínims, màxims, desempats (per data més antiga o hora menor) i el recompte de mesures presents i absents (`update_register`).
 * **`block.h` / `block.c`**: Bloc privat de fins a N línies (`Block`): reserva (`block_alloc`), alliberament (`block_free`) i lectura de fins a N línies consecutives del fitxer (`read_block`).
@@ -39,23 +39,23 @@ make clean
 
 ### 3. Instruccions d'Execució
 
-El binari rep quatre paràmetres obligatoris: el fitxer del catàleg, el fitxer de mesures, el nombre de fils treballadors `H` i el nombre màxim de files `N` que agafa cada fil en un accés al fitxer. `H` i `N` han de ser enters positius.
+El binari rep cinc paràmetres obligatoris: el fitxer del catàleg, el fitxer de mesures, el nombre de fils consumidors `H` (sense comptar el fil principal productor), el nombre màxim de files `N` per bloc i la capacitat `B` del búfer circular, expressada en blocs. `H`, `N` i `B` han de ser enters positius.
 
 ```bash
-./paralelo <catalogo.csv> <dataset.csv> <H> <N>
+./prodcons <catalogo.csv> <dataset.csv> <H> <N> <B>
 ```
 
 #### Exemples d'execució:
 
-1. **Joc de proves petit (`XVPCA_small.csv`) amb 2 fils i blocs de 10 files**:
+1. **Joc de proves petit (`XVPCA_small.csv`) amb 2 consumidors, blocs de 10 files i búfer de 2 blocs**:
    ```bash
-   ./paralelo ../catalogo.csv ../XVPCA_small.csv 2 10
+   ./prodcons ../catalogo.csv ../XVPCA_small.csv 2 10 2
    ```
    *(També es pot executar directament amb `make run`).*
 
 2. **Joc de dades complet (`XVPCA.csv`) redirigint a fitxer**:
    ```bash
-   ./paralelo ../catalogo.csv ../XVPCA.csv 4 100 > resultat.tsv
+   ./prodcons ../catalogo.csv ../XVPCA.csv 4 100 4 > resultat.tsv
    ```
 
 ---
@@ -68,8 +68,8 @@ El directori `../tests/` conté fitxers mínims amb un catàleg reduït (`catalo
 * **`errores/`**: fitxers malformats (`m_*` de mesures, `c_*` de catàleg). El programa informa de l'error per `stderr` (a les mesures, sense número de línia) i acaba amb `EXIT_FAILURE`.
 
 ```bash
-./paralelo ../tests/catalogo_mini.csv ../tests/validos/v_ceros.csv 2 10
-./paralelo ../tests/catalogo_mini.csv ../tests/errores/m_valor_infinito.csv 2 10; echo $?
+./prodcons ../tests/catalogo_mini.csv ../tests/validos/v_ceros.csv 2 10 2
+./prodcons ../tests/catalogo_mini.csv ../tests/errores/m_valor_infinito.csv 2 10 2; echo $?
 ```
 
 ---

@@ -5,21 +5,23 @@
 #include <stdlib.h>
 
 /**
- * Versió paral·lela. Ús: ./paralelo <catalogo> <dataset> <H> <N>
- * H: nombre de fils treballadors. N: màxim de files que agafa cada fil
- * en un accés al fitxer. Els errors s'informen per stderr i el programa
- * acaba amb EXIT_FAILURE, alliberant abans els recursos.
+ * Versió productor-consumidor. Ús: ./prodcons <catalogo> <dataset> <H> <N> <B>
+ * H: nombre de fils consumidors (a més del fil principal, que és el productor).
+ * N: màxim de files per bloc. B: capacitat del búfer circular, en blocs.
+ * Els errors s'informen per stderr i el programa acaba amb EXIT_FAILURE,
+ * alliberant abans els recursos.
  */
 int main(int argc, char **argv) {
-  if (argc != 5) { // Valida exactament 4 arguments (catàleg, mesures, H i N)
-    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N>\n", argv[0]);
+  if (argc != 6) { // Valida exactament 5 arguments (catàleg, mesures, H, N i B)
+    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N> <B>\n", argv[0]);
     exit(EXIT_FAILURE);
   }
 
-  int H, N; // Fils treballadors i files màximes per bloc
-  if (parse_positive_int(argv[3], &H) != 0 || parse_positive_int(argv[4], &N) != 0) {
-    fprintf(stderr, "Error: H i N han de ser enters positius\n");
-    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N>\n", argv[0]);
+  int H, N, B; // Fils consumidors, files màximes per bloc i capacitat del búfer (blocs)
+  if (parse_positive_int(argv[3], &H) != 0 || parse_positive_int(argv[4], &N) != 0 ||
+      parse_positive_int(argv[5], &B) != 0) {
+    fprintf(stderr, "Error: H, N i B han de ser enters positius\n");
+    fprintf(stderr, "Ús: %s <catalogo> <dataset> <H> <N> <B>\n", argv[0]);
     exit(EXIT_FAILURE);
   }
 

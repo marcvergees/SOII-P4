@@ -2,21 +2,21 @@ CC = gcc
 CFLAGS = -Wall -Wextra -O2 -std=gnu11
 
 # Mòduls auxiliars
-OBJS = paralelo.o register.o measures.o utils.o block.o results.o
+OBJS = prodcons.o register.o measures.o utils.o block.o results.o
 
 .PHONY: all debug clean run
 
 # Objectiu principal (all): compila amb -Wall -Wextra -O2 -std=gnu11 (+ -pthread)
-all: paralelo
+all: prodcons
 
-paralelo: $(OBJS)
+prodcons: $(OBJS)
 	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
 
 %.o: %.c
 	$(CC) $(CFLAGS) -pthread -c $< -o $@
 
 # Dependències de capçaleres
-paralelo.o: paralelo.c register.h measures.h utils.h block.h results.h
+prodcons.o: prodcons.c register.h measures.h utils.h block.h results.h
 register.o: register.c register.h utils.h
 measures.o: measures.c measures.h register.h utils.h
 utils.o: utils.c utils.h
@@ -29,10 +29,10 @@ debug:
 	$(MAKE) clean
 	$(MAKE) all CFLAGS="$(CFLAGS) -g"
 
-# Execució ràpida de prova amb el joc de dades reduït (H = 2, N = 10)
-run: paralelo
-	./paralelo ../catalogo.csv ../XVPCA_small.csv 2 10
+# Execució ràpida de prova amb el joc de dades reduït (H = 2, N = 10, B = 2)
+run: prodcons
+	./prodcons ../catalogo.csv ../XVPCA_small.csv 2 10 2
 
 # Neteja de binaris i fitxers objecte
 clean:
-	rm -f *.o paralelo
+	rm -f *.o prodcons
