@@ -11,13 +11,6 @@ typedef struct Measure {
   int present[24];   // 1 = mesura present, 0 = mesura absent
 } Measure;
 
-typedef struct ThreadArgs {
-  FILE *dataset;
-  Register *registres;
-  int total_registres;
-  int N;
-} ThreadArgs;
-
 /**
  * Analitza una línia del fitxer de mesures i retorna una estructura Measure.
  * En cas d'error de format o de rang, informa per stderr i retorna id = -1.
@@ -42,12 +35,5 @@ int read_header(FILE *dataset);
  * No tanca el fitxer ni allibera els registres: ho fa qui els ha creat.
  */
 int read_measures(FILE *dataset, Register *registres, int total_registres);
-
-/**
- * Processa fins a N línies del fitxer de mesures de forma concurrent
- * protegint la lectura i l'actualització de registres amb mutex.
- * Rep un punter a ThreadArgs i retorna NULL.
- */
-void *read_measures_parallel(void *arg);
 
 #endif // MEASURES_H

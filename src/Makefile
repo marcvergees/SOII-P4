@@ -5,7 +5,7 @@ CFLAGS = -Wall -Wextra -O2 -std=gnu11
 COMMON_OBJS = register.o measures.o utils.o
 SECUENCIAL_OBJS = secuencial.o $(COMMON_OBJS)
 PARALELO_OBJS = paralelo.o $(COMMON_OBJS)
-PRODCONS_OBJS = prodcons.o $(COMMON_OBJS)
+PRODCONS_OBJS = prodcons.o monitor.o block.o $(COMMON_OBJS)
 
 .PHONY: all debug clean run
 
@@ -27,7 +27,9 @@ prodcons: $(PRODCONS_OBJS)
 # Dependències de capçaleres
 secuencial.o: secuencial.c register.h measures.h utils.h
 paralelo.o: paralelo.c register.h measures.h utils.h
-prodcons.o: prodcons.c register.h measures.h utils.h
+prodcons.o: prodcons.c monitor.h block.h register.h measures.h utils.h
+monitor.o: monitor.c monitor.h block.h utils.h
+block.o: block.c block.h utils.h
 register.o: register.c register.h utils.h
 measures.o: measures.c measures.h register.h utils.h
 utils.o: utils.c utils.h

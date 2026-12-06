@@ -2,14 +2,9 @@
 #include "utils.h"
 #include <errno.h>
 #include <math.h>
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-int num_linea = 1;
-pthread_mutex_t read_mutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_mutex_t process_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 /**
  * Converteix un camp horari a double. Retorna 0 si el camp és un número
@@ -187,6 +182,7 @@ int read_header(FILE *dataset) {
 
 int read_measures(FILE *dataset, Register *registres, int total_registres) {
   char line[MAX_LINE];
+  int num_linea = 1;
 
   if (read_header(dataset) != 0)
     return -1;
@@ -208,78 +204,4 @@ int read_measures(FILE *dataset, Register *registres, int total_registres) {
     process_measure(measure, registres);
   }
   return 0;
-}
-
-static void free_line_block(char **lines, int count, int *line_nums) {
-  if (lines) {
-    for (int i = 0; i < count; i++) {
-      free(lines[i]);
-    }
-    free(lines);
-  }
-  free(line_nums);
-}
-
-void *read_measures_parallel(void *arg) {
-  ThreadArgs *args = (ThreadArgs *)arg;
-  FILE *dataset = args->dataset;
-  Register *registres = args->registres;
-  int total_registres = args->total_registres;
-  int N = args->N;
-
-  char **lines = malloc((size_t)N * sizeof(char *));
-  int *line_nums = malloc((size_t)N * sizeof(int));
-  if (!lines || !line_nums) {
-    perror("Error reservant memòria per al bloc de línies");
-    free_line_block(lines, 0, line_nums);
-    return NULL;
-  }
-  for (int i = 0; i < N; i++) {
-    lines[i] = malloc(MAX_LINE * sizeof(char));
-    if (!lines[i]) {
-      perror("Error reservant memòria per a una línia");
-      free_line_block(lines, i, line_nums);
-      return NULL;
-    }
-  }
-
-  while (1) {
-    int read_lines = 0;
-    int read_error = 0;
-
-    pthread_mutex_lock(&read_mutex); // lock
-    while (read_lines < N &&
-           fgets(lines[read_lines], MAX_LINE, dataset) != NULL) {
-      num_linea++;
-      if (line_too_long(dataset, lines[read_lines], MAX_LINE)) {
-        fprintf(stderr,
-                "Error a la línia %d: línia massa llarga (supera 511 bytes)\n",
-                num_linea);
-        read_error = 1;
-        break;
-      }
-      line_nums[read_lines] = num_linea;
-      read_lines++;
-    }
-    pthread_mutex_unlock(&read_mutex); // unlock
-
-    if (read_error || read_lines == 0)
-      break;
-
-    for (int i = 0; i < read_lines; i++) {
-      Measure measure =
-          read_measure(lines[i], total_registres, line_nums[i]);
-      if (measure.id == -1) {
-        free_line_block(lines, N, line_nums);
-        return NULL;
-      }
-
-      pthread_mutex_lock(&process_mutex); // lock
-      process_measure(measure, registres);
-      pthread_mutex_unlock(&process_mutex); // unlock
-    }
-  }
-
-  free_line_block(lines, N, line_nums);
-  return NULL;
 }
