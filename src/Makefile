@@ -14,7 +14,7 @@ all: secuencial paralelo prodcons
 secuencial: secuencial.o $(COMMON)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
-paralelo: paralelo.o $(COMMON) $(CONC)
+paralelo: paralelo.o reader.o $(COMMON) $(CONC)
 	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
 
 prodcons: prodcons.o monitor.o $(COMMON) $(CONC)
@@ -34,7 +34,10 @@ utils.o: utils.c utils.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Fitxers objecte de les versions concurrents (-pthread)
-paralelo.o: paralelo.c register.h measures.h utils.h block.h results.h
+paralelo.o: paralelo.c register.h measures.h utils.h block.h results.h reader.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+reader.o: reader.c reader.h block.h utils.h
 	$(CC) $(CFLAGS) -pthread -c $< -o $@
 
 prodcons.o: prodcons.c register.h measures.h utils.h block.h results.h monitor.h

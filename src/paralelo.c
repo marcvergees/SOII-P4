@@ -2,20 +2,11 @@
 #include "register.h"
 #include "block.h"
 #include "results.h"
+#include "reader.h"
 #include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-
-/**
- * Lector compartit: el fitxer de mesures (ja sense capçalera) i el mutex
- * que en protegeix la lectura. Els fils només hi accedeixen a través de
- * reader_get_block.
- */
-typedef struct {
-  FILE *f;               // Fitxer de mesures compartit
-  pthread_mutex_t mutex; // Mutex de lectura (diferent del de resultats, que protegeix l'escriptura)
-} Reader;
 
 /**
  * Arguments de cada fil treballador. 'reader' i 'results' són compartits
@@ -29,18 +20,6 @@ typedef struct {
 } ThreadArgs;
 
 /**
- * Llegeix fins a N línies consecutives al bloc privat del fil, en exclusió
- * mútua: tot el bloc es llegeix amb una sola entrada a la secció crítica.
- * Retorna les línies llegides (0 = no en queden) o -1 si hi ha error de lectura.
- */
-static int reader_get_block(Reader *r, Block *b) {
-  pthread_mutex_lock(&r->mutex);
-  int n = read_block(r->f, b);
-  pthread_mutex_unlock(&r->mutex);
-  return n;
-}
-
-/**
  * Funció d'entrada de cada fil treballador. Reserva el seu bloc privat i
  * repeteix fins que no queden files:
  *   1. Llegeix fins a N línies consecutives (lectura protegida pel mutex de lectura).
@@ -52,7 +31,10 @@ static int reader_get_block(Reader *r, Block *b) {
 static void *thread_exec(void *arg) {
   ThreadArgs *a = (ThreadArgs *) arg;
   Block *b = block_alloc(a->N);             // Bloc privat del fil
-  if (b == NULL) { a->error = 1; return NULL; }
+  if (b == NULL) { 
+    a->error = 1; 
+    return NULL; 
+  }
 
   int n;
   while ((n = reader_get_block(a->reader, b)) > 0) {    // 1. Lectura protegida
@@ -115,9 +97,7 @@ int main(int argc, char **argv) {
 
   // Lector compartit: el fitxer de mesures i el seu mutex de lectura
   Reader reader;
-  reader.f = dataset;
-  if (pthread_mutex_init(&reader.mutex, NULL) != 0) {
-    fprintf(stderr, "Error inicialitzant el mutex de lectura\n");
+  if (reader_init(&reader, dataset) != 0) {
     fclose(dataset);
     free_registers(registres);
     exit(EXIT_FAILURE);
@@ -126,7 +106,7 @@ int main(int argc, char **argv) {
   // Resultats compartits: els registres i el seu mutex (diferent del de lectura)
   Results results;
   if (results_init(&results, registres, total_registres) != 0) {
-    pthread_mutex_destroy(&reader.mutex);
+    reader_destroy(&reader);
     fclose(dataset);
     free_registers(registres);
     exit(EXIT_FAILURE);
@@ -140,7 +120,7 @@ int main(int argc, char **argv) {
     free(threads); // free(NULL) no fa res
     free(args);
     results_destroy(&results);
-    pthread_mutex_destroy(&reader.mutex);
+    reader_destroy(&reader);
     fclose(dataset);
     free_registers(registres);
     exit(EXIT_FAILURE);
@@ -180,7 +160,7 @@ int main(int argc, char **argv) {
   free(threads);
   free(args);
   results_destroy(&results);
-  pthread_mutex_destroy(&reader.mutex);
+  reader_destroy(&reader);
   fclose(dataset);
   free_registers(registres);
   return status == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

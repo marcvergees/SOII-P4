@@ -17,6 +17,7 @@ Anàlisi de les mesures de qualitat de l'aire de les estacions de Catalunya (XVP
 | `measures.c/.h` | Anàlisi d'una línia sense estat compartit (`parse_line`), actualització d'un registre amb mínims, màxims i desempats (`update_register`), descart de la capçalera (`skip_header`) i recorregut seqüencial (`read_measures`). |
 | `utils.c/.h` | Constants (`MAX_LINE` = 512) i validacions: dates, valors numèrics i enters positius dels arguments. |
 | `block.c/.h` | Bloc de fins a N línies (`Block`): reserva, alliberament i lectura de línies consecutives. |
+| `reader.c/.h` | Lector compartit de `paralelo` (`Reader`): fitxer de mesures i mutex de lectura, amb les operacions `reader_init`, `reader_get_block` (llegeix un bloc de fins a N línies en exclusió mútua) i `reader_destroy`. |
 | `results.c/.h` | Resultats compartits protegits per un mutex i processament d'un bloc (`process_block`). |
 | `monitor.c/.h` | Monitor del búfer circular de `prodcons`: mutex, variables de condició `not_empty` i `not_full`, i operacions `init`, `put`, `get`, `close` i `destroy` (intercanvien punters a blocs, sense copiar les línies). |
 | `tests/` | Fitxers de prova petits (vegeu més avall). |
