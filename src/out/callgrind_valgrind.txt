@@ -1,0 +1,11 @@
+==3137== Callgrind, a call-graph generating cache profiler
+==3137== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==3137== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==3137== Command: ./secuencial catalogo.csv XVPCA_small.csv
+==3137== 
+==3137== For interactive control, run 'callgrind_control -h'.
+==3137== 
+==3137== Events    : Ir
+==3137== Collected : 38078662
+==3137== 
+==3137== I   refs:      38,078,662
