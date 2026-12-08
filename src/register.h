@@ -5,11 +5,16 @@
 
 #define DATE_LEN 11 // "AAAA-MM-DD" + '\0'
 
+/**
+ * Registre d'un ID del catàleg (parella estació–contaminant): dades del
+ * catàleg i resultats acumulats (extrems amb data i hora, i comptadors).
+ * min, max, dates i hores només tenen sentit si presents > 0.
+ */
 typedef struct Register {
   int id;
-  char codi_eoi[32];
-  int magnitud;
-  char unidad[32];
+  char codi_eoi[32]; // Codi oficial de l'estació (es conserva com a text)
+  int magnitud;      // Codi de magnitud del contaminant
+  char unidad[32];   // Unitat de les mesures
   double min, max;
   int hora_min, hora_max;
   char fecha_min[DATE_LEN], fecha_max[DATE_LEN]; // Dates dins l'estructura: cap reserva dinàmica
@@ -17,13 +22,15 @@ typedef struct Register {
 } Register;
 
 /**
- * Inicialitza un registre amb valors per defecte: ID -1, cadenes buides
- * i comptadors de mesures presents i absents a 0.
+ * Inicialitza un registre amb valors per defecte: ID -1, cadenes buides,
+ * extrems i hores a 0 i comptadors de mesures presents i absents a 0.
  */
 void Register_init(Register *p);
 
 /**
- * Llegeix el catàleg. Comprova que els IDs siguin únics i consecutius (0..K-1).
+ * Llegeix el catàleg (descarta la capçalera). Comprova que cada fila tingui
+ * 6 camps i que els IDs siguin únics i consecutius (0..K-1), de manera que
+ * registres[id] és el registre d'aquell ID. Desa K a *total_registres.
  * Retorna el vector de registres, o NULL en cas d'error (ja informat per stderr).
  * No tanca el fitxer: ho fa qui l'ha obert.
  */

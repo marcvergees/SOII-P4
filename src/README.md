@@ -1,85 +1,84 @@
-# Pràctica 4: Projecte de Programació Concurrent (Sistemes Operatius 2)
-## Versió Seqüencial (`secuencial`)
+# P4. Programació Concurrent
 
-Aquest projecte implementa la versió seqüencial per a l'anàlisi de mesures de qualitat de l'aire a les estacions de mesurament de Catalunya, a partir del catàleg d'estacions/magnituds (`catalogo.csv`) i els fitxers de mesures (`XVPCA.csv` / `XVPCA_small.csv`).
+Anàlisi de les mesures de qualitat de l'aire de les estacions de Catalunya (XVPCA). Per a cada ID present al fitxer de mesures s'obté el mínim i el màxim (amb la data i l'hora), i el nombre de mesures presents i absents. Hi ha tres versions que produeixen exactament la mateixa sortida:
 
----
+| Versió | Descripció |
+|---|---|
+| `secuencial` | Un sol fil recorre el fitxer de mesures una vegada. |
+| `paralelo` | H fils treballadors llegeixen blocs de fins a N files del fitxer compartit (mutex de lectura) i actualitzen els resultats compartits (mutex d'escriptura de resultats). |
+| `prodcons` | El fil principal és l'únic productor: llegeix blocs de fins a N files i els insereix en un búfer circular de B blocs protegit per un monitor; H fils consumidors els extreuen, els processen i actualitzen els resultats compartits (mutex d'escriptura de resultats). |
 
-### 1. Estructura Modular del Codi
+## Fitxers
 
-El codi està dissenyat de manera modular dividit en capçaleres (`.h`) i fitxers d'implementació (`.c`):
+| Fitxer | Contingut |
+|---|---|
+| `secuencial.c`, `paralelo.c`, `prodcons.c` | Funció `main` de cada versió (i, a les concurrents, la funció dels fils). |
+| `register.c/.h` | Lectura del catàleg (`read_catalogo`), impressió de la taula TSV (`print_results`) i alliberament (`free_registers`). |
+| `measures.c/.h` | Anàlisi d'una línia sense estat compartit (`parse_line`), actualització d'un registre amb mínims, màxims i desempats (`update_register`), descart de la capçalera (`skip_header`) i recorregut seqüencial (`read_measures`). |
+| `utils.c/.h` | Constants (`MAX_LINE` = 512) i validacions: dates, valors numèrics i enters positius dels arguments. |
+| `block.c/.h` | Bloc de fins a N línies (`Block`): reserva, alliberament i lectura de línies consecutives. |
+| `reader.c/.h` | Lector compartit de `paralelo` (`Reader`): fitxer de mesures i mutex de lectura, amb les operacions `reader_init`, `reader_get_block` (llegeix un bloc de fins a N línies en exclusió mútua) i `reader_destroy`. |
+| `results.c/.h` | Resultats compartits protegits per un mutex i processament d'un bloc (`process_block`). |
+| `monitor.c/.h` | Monitor del búfer circular de `prodcons`: mutex, variables de condició `not_empty` i `not_full`, i operacions `init`, `put`, `get`, `close` i `destroy` (intercanvien punters a blocs, sense copiar les línies). |
+| `tests/` | Fitxers de prova petits (vegeu més avall). |
 
-* **`secuencial.c`**: Punt d'entrada del programa (`main`). S'encarrega de validar els arguments de la línia de comandes, orquestrar la lectura del catàleg i les mesures, invocar la impressió dels resultats i alliberar tota la memòria dinàmica abans de finalitzar.
-* **`register.h` / `register.c`**: Gestiona l'estructura `Register`, la càrrega dinàmica del catàleg a memòria (`read_catalogo`), la impressió dels resultats en format TSV segons l'especificació (`print_results`) i l'alliberament de la memòria (`free_registers`).
-* **`measures.h` / `measures.c`**: Gestiona l'estructura `Measure` i la lectura línia a línia del fitxer de mesures (`read_measures`). Calcula de forma acumulativa els mínims, màxims i desempats (per data més antiga o hora menor) i el recompte de mesures presents i absents per a cada ID.
-* **`utils.h` / `utils.c`**: Constants del sistema (`MAX_LINE`, límits de camps per CSV) i funcions d'utilitat i validació de dades malformades, com ara la comprovació del format estricte de dates `AAAA-MM-DD` (`is_valid_date`).
-
----
-
-### 2. Instruccions de Compilació
-
-El projecte disposa d'un `Makefile`:
-
-```bash
-# Compilació estàndard optimitzada (-Wall -Wextra -O2 -std=gnu11)
-make
-# o bé
-make all
-
-# Recompilació amb símbols de depuració (-g) per a Valgrind, Callgrind o GDB
-make debug
-
-# Neteja de binaris generats i fitxers objecte (*.o)
-make clean
-```
-
----
-
-### 3. Instruccions d'Execució
-
-El binari rep dos paràmetres obligatoris: el fitxer del catàleg i el fitxer de mesures.
+## Compilació
 
 ```bash
-./secuencial <catalogo.csv> <dataset.csv>
+make          # o "make all": compila secuencial, paralelo i prodcons
+              # (-Wall -Wextra -O2 -std=gnu11, amb -pthread a les versions amb fils)
+make debug    # recompila les tres versions amb les mateixes opcions i -g (Valgrind, Callgrind)
+make clean    # elimina els binaris i els fitxers objecte
 ```
 
-#### Exemples d'execució:
-
-1. **Joc de proves petit (`XVPCA_small.csv`)**:
-   ```bash
-   ./secuencial catalogo.csv XVPCA_small.csv
-   ```
-   *(També es pot executar directament amb `make run`).*
-
-2. **Joc de dades complet (`XVPCA.csv`) redirigint a fitxer**:
-   ```bash
-   ./secuencial catalogo.csv XVPCA.csv > resultat.tsv
-   ```
-
----
-
-### 4. Proves
-
-El directori `tests/` conté fitxers mínims amb un catàleg reduït (`catalogo_mini.csv`) i un catàleg només amb capçalera (`catalogo_vacio.csv`, K = 0):
-
-* **`validos/`**: casos correctes (una mesura, zeros, negatius, empats, hores absents, ID sense mesures, només capçalera...).
-* **`errores/`**: fitxers malformats (`m_*` de mesures, `c_*` de catàleg). El programa ha d'indicar la línia de l'error per `stderr` i acabar amb `EXIT_FAILURE`.
+## Execució
 
 ```bash
-./secuencial tests/catalogo_mini.csv tests/validos/v_ceros.csv 
-./secuencial tests/errores/c_id_duplicado.csv tests/medidas_mini.csv; echo $?
+./secuencial <catalogo> <mesures>
+./paralelo   <catalogo> <mesures> <H> <N>
+./prodcons   <catalogo> <mesures> <H> <N> <B>
 ```
 
----
+- `H`: fils treballadors (`paralelo`) o consumidors, sense comptar el productor (`prodcons`).
+- `N`: màxim de files de dades per bloc.
+- `B`: capacitat del búfer de `prodcons`, en blocs.
 
-### 5. Format de Sortida
+`H`, `N` i `B` han de ser enters positius. Si el nombre d'arguments o algun valor no és correcte, es mostra el missatge d'ús per `stderr` i el programa acaba amb `EXIT_FAILURE`.
 
-La sortida s'emet per la sortida estàndard (`stdout`) en format **TSV** (valors separats per tabuladors), ordenada per `ID`, mostrant exclusivament els IDs presents al fitxer de mesures:
+Exemples (amb `catalogo.csv` i `XVPCA_small.csv` a la mateixa carpeta):
+
+```bash
+./secuencial catalogo.csv XVPCA_small.csv
+./paralelo   catalogo.csv XVPCA_small.csv 2 10
+./prodcons   catalogo.csv XVPCA_small.csv 2 10 2
+./secuencial catalogo.csv XVPCA.csv > resultat.tsv
+```
+
+## Sortida
+
+Per `stdout`, en format TSV, amb la capçalera següent i una fila per cada ID amb almenys una fila de mesures, ordenada per ID:
 
 ```text
 ID	CODI_EOI	MAGNITUD	UNIDAD	MIN	FECHA_MIN	HORA_MIN	MAX	FECHA_MAX	HORA_MAX	PRESENTES	AUSENTES
 ```
 
-* Els valors `MIN` i `MAX` s'imprimeixen amb precisió `%.3f`.
-* Les hores s'imprimeixen amb etiqueta de dues xifres (`%02d`, de 01 a 24).
-* Si un ID només disposa de mesures absents, els camps extrems i temporals es representen amb `NA`.
+`MIN` i `MAX` s'imprimeixen amb `%.3f` i les hores amb dues xifres (`01` a `24`). Si un ID només té mesures absents, els extrems, les dates i les hores es mostren com a `NA`.
+
+Els errors (arguments, obertura de fitxers, memòria o format de les dades) s'informen per `stderr` i el programa acaba amb `EXIT_FAILURE`. A `secuencial` s'indica el número de línia del fitxer (la capçalera és la línia 1). A les versions concurrents l'error de format s'informa sense número de línia i no s'imprimeix la taula.
+
+## Proves
+
+`tests/` conté un catàleg reduït (`catalogo_mini.csv`), un catàleg només amb capçalera (`catalogo_vacio.csv`, K = 0) i un fitxer de mesures mínim (`medidas_mini.csv`):
+
+- `tests/validos/`: una sola mesura, zeros, negatius, empats de data i d'hora, hores absents intermèdies, un ID sense mesures presents, un fitxer només amb capçalera, etc.
+- `tests/errores/`: fitxers malformats de mesures (`m_*`) i de catàleg (`c_*`). Han d'acabar amb `EXIT_FAILURE`.
+
+```bash
+./secuencial tests/catalogo_mini.csv tests/validos/v_ceros.csv
+./secuencial tests/errores/c_id_duplicado.csv tests/medidas_mini.csv; echo $?
+
+# Les versions concurrents han de coincidir amb la seqüencial
+./secuencial catalogo.csv XVPCA_small.csv > ref.tsv
+./paralelo   catalogo.csv XVPCA_small.csv 4 100   | diff - ref.tsv
+./prodcons   catalogo.csv XVPCA_small.csv 4 100 1 | diff - ref.tsv
+```

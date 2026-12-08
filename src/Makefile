@@ -1,36 +1,64 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -O2 -std=gnu11
 
-# Mòduls auxiliars
-OBJS = secuencial.o register.o measures.o utils.o
+# Mòduls comuns a les tres versions i mòduls de les versions concurrents
+COMMON = register.o measures.o utils.o
+CONC = block.o results.o
 
-.PHONY: all debug clean run
+.PHONY: all debug clean
 
-# Objectiu principal (all): compila amb -Wall -Wextra -O2 -std=gnu11
-all: secuencial
+# Objectiu principal (all): compila les tres versions amb -Wall -Wextra -O2 -std=gnu11,
+# afegint -pthread a les versions amb fils (paralelo i prodcons)
+all: secuencial paralelo prodcons
 
-secuencial: $(OBJS)
+secuencial: secuencial.o $(COMMON)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
-%.o: %.c
+paralelo: paralelo.o reader.o $(COMMON) $(CONC)
+	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
+
+prodcons: prodcons.o monitor.o $(COMMON) $(CONC)
+	$(CC) $(CFLAGS) -pthread -o $@ $^ -lm
+
+# Fitxers objecte de les versions no concurrents
+secuencial.o: secuencial.c register.h measures.h utils.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Dependències de capçaleres
-secuencial.o: secuencial.c register.h measures.h utils.h
 register.o: register.c register.h utils.h
-measures.o: measures.c measures.h register.h utils.h
-utils.o: utils.c utils.h
+	$(CC) $(CFLAGS) -c $< -o $@
 
-# Objectiu debug: neteja i recompila amb les mateixes opcions + -g (Valgrind/GDB).
-# Es fa en dos passos seqüencials perquè "make -j" no executi clean i all alhora.
+measures.o: measures.c measures.h register.h utils.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+utils.o: utils.c utils.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Fitxers objecte de les versions concurrents (-pthread)
+paralelo.o: paralelo.c register.h measures.h utils.h block.h results.h reader.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+reader.o: reader.c reader.h block.h utils.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+prodcons.o: prodcons.c register.h measures.h utils.h block.h results.h monitor.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+block.o: block.c block.h utils.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+results.o: results.c results.h block.h measures.h register.h utils.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+monitor.o: monitor.c monitor.h block.h utils.h
+	$(CC) $(CFLAGS) -pthread -c $< -o $@
+
+# Objectiu debug: neteja i recompila les tres versions amb les mateixes opcions + -g
+# (Valgrind, Callgrind o GDB). Es fa en dos passos seqüencials perquè "make -j"
+# no executi clean i all alhora.
 debug:
 	$(MAKE) clean
 	$(MAKE) all CFLAGS="$(CFLAGS) -g"
 
-# Execució ràpida de prova del seqüencial amb el joc de dades reduït
-run: secuencial
-	./secuencial catalogo.csv XVPCA_small.csv
-
-# Neteja de binaris i fitxers objecte
+# Objectiu clean: elimina els binaris i els fitxers objecte
 clean:
-	rm -f *.o secuencial
+	rm -f *.o secuencial paralelo prodcons
