@@ -7,7 +7,11 @@ paralelo
 prodcons
 *.o
 
+# Resultats de l'script exemple.sh
+out/
+
 # Fitxers de Callgrind i Valgrind
+callgrind.out*
 vgcore.*
 
 # Fitxers de sistema

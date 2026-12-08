@@ -82,3 +82,11 @@ Els errors (arguments, obertura de fitxers, memòria o format de les dades) s'in
 ./paralelo   catalogo.csv XVPCA_small.csv 4 100   | diff - ref.tsv
 ./prodcons   catalogo.csv XVPCA_small.csv 4 100 1 | diff - ref.tsv
 ```
+
+## Script de verificació i mesura
+
+`exemple.sh` compila, comprova que `paralelo` i `prodcons` donen la mateixa sortida que `secuencial` i mesura totes les configuracions (una execució prèvia i diverses repeticions, amb mitjana, desviació i acceleració). Els resultats es guarden a `out/`.
+
+```bash
+./exemple.sh [catalogo] [mesures] [repeticions]   # per defecte: catalogo.csv XVPCA.csv 5
+```
