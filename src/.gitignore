@@ -8,7 +8,6 @@ prodcons
 *.o
 
 # Fitxers de Callgrind i Valgrind
-callgrind.out*
 vgcore.*
 
 # Fitxers de sistema
