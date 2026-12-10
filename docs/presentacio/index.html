@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P4 · Programació concurrent — Presentació</title>
+<style>
+/* ==========================================================================
+   P4 · Programació concurrent — presentació (1920×1080, escalada a la finestra)
+   Navegació: → / espai (endavant) · ← (enrere) · F pantalla completa
+              T cronòmetre d'assaig · R reinicia el cronòmetre · S mostra/amaga qui parla
+   ========================================================================== */
+:root{
+  --bg:#080c18;
+  --card-b:rgba(255,255,255,.09);
+  --text:#eaeef7; --text2:#a6afc3; --text3:#6f7990;
+  /* Colors de les versions (paleta validada per a daltonisme sobre fons fosc) */
+  --seq:#e76624; --par:#338ced; --pc:#00a888;
+  --seq-t:#ff9e6b; --par-t:#80bdff; --pc-t:#45dbb9;
+  /* Colors de sincronització: mutex de lectura, sense mutex, mutex de resultats */
+  --lockR:#d28e05; --lockR-t:#f6bd45;
+  --free:#338ced;  --free-t:#80bdff;
+  --lockW:#e24d8b; --lockW-t:#ff86b6;
+  --grid:#1d2435; --axis:#394257;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#02040a;overflow:hidden}
+body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);transform-origin:center center;background:var(--bg);overflow:hidden}
+.mono{font-family:var(--mono)}
+.dim{color:var(--text3)}
+b,strong{font-weight:650}
+
+/* ---------- Fons ---------- */
+.bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(130px);opacity:.28;transition:background 1.2s ease;animation:drift 24s ease-in-out infinite alternate}
+.o1{width:820px;height:820px;left:-260px;top:-300px;background:#1e40af}
+.o2{width:720px;height:720px;right:-220px;bottom:-280px;background:#0f766e;animation-delay:-9s}
+.o3{width:520px;height:520px;right:520px;top:-360px;background:#7c2d12;opacity:.14;animation-delay:-15s}
+#stage[data-v="par"] .o1{background:#1d4ed8} #stage[data-v="par"] .o2{background:#1e3a8a}
+#stage[data-v="pc"] .o1{background:#115e59}  #stage[data-v="pc"] .o2{background:#0f766e}
+#stage[data-v="res"] .o1{background:#312e81} #stage[data-v="res"] .o2{background:#0f766e}
+.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 80%)}
+@keyframes drift{to{transform:translate(90px,70px) scale(1.08)}}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;left:120px;right:120px;top:42px;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:19px;color:var(--text3);letter-spacing:.03em}
+.brand{display:flex;gap:14px;align-items:center}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,var(--seq),var(--par),var(--pc),var(--seq));display:grid;place-items:center}
+.brand .logo i{width:14px;height:14px;border-radius:4px;background:var(--bg)}
+.brand b{color:var(--text2);font-weight:600}
+.brand .sep{opacity:.4}
+.speaker{display:flex;align-items:center;gap:10px;padding:7px 18px 7px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--card-b);color:var(--text);font-size:19px;transition:opacity .3s}
+.speaker.hidden{opacity:0}
+.speaker .avs{display:flex}
+.speaker .avs span+span{margin-left:-8px}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:750;color:#fff;letter-spacing:.02em;border:2px solid var(--bg)}
+.av.a{background:linear-gradient(135deg,#5b7cff,#8b5cf6)}
+.av.m{background:linear-gradient(135deg,#f0609e,#fb923c)}
+.foot{position:absolute;left:120px;right:120px;bottom:38px;display:flex;align-items:center;gap:22px;z-index:5;color:var(--text3);font-size:17px}
+.progress{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--seq),var(--par),var(--pc));transition:width .6s var(--ease)}
+.foot .num{font-variant-numeric:tabular-nums;color:var(--text2);min-width:70px;text-align:right}
+.foot .hint{transition:opacity .6s}
+.navb{display:flex;gap:6px}
+.navb button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--text2);background:rgba(255,255,255,.04);border:1px solid var(--card-b);font-size:18px}
+.navb button:hover{background:rgba(255,255,255,.1);color:var(--text)}
+
+/* ---------- Diapositives ---------- */
+.slide{position:absolute;inset:0;padding:118px 120px 100px;opacity:0;visibility:hidden;transform:translateX(70px);transition:opacity .55s ease,transform .6s var(--ease),visibility 0s linear .6s;z-index:2}
+.slide.past{transform:translateX(-70px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .6s var(--ease)}
+.rv{opacity:0}
+.slide.active .rv{animation:rise .75s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.step{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .5s var(--ease)}
+.step.on{opacity:1;transform:none}
+
+.kicker{display:inline-flex;align-items:center;gap:12px;font-size:21px;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:var(--text2)}
+.kicker::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k,#c9d1e3);box-shadow:0 0 0 5px color-mix(in srgb,var(--k,#c9d1e3) 22%,transparent)}
+.slide[data-v="seq"]{--k:var(--seq)} .slide[data-v="par"]{--k:var(--par)} .slide[data-v="pc"]{--k:var(--pc)}
+h1.t{font-size:58px;line-height:1.08;margin:16px 0 0;font-weight:760;letter-spacing:-.022em}
+h1.t em{font-style:normal;color:var(--k-t,var(--text))}
+.slide[data-v="par"]{--k-t:var(--par-t)} .slide[data-v="pc"]{--k-t:var(--pc-t)} .slide[data-v="seq"]{--k-t:var(--seq-t)}
+.sub{font-size:26px;color:var(--text2);margin:12px 0 0;line-height:1.45}
+.head{margin-bottom:34px}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--card-b);border-radius:22px;padding:26px 30px;box-shadow:0 24px 60px -34px rgba(0,0,0,.7)}
+.card h3{margin:0 0 14px;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.card h3 small{font-weight:500;color:var(--text3);font-size:18px;margin-left:8px}
+.row{display:flex;gap:30px}
+.col{display:flex;flex-direction:column;gap:22px}
+.grow{flex:1;min-width:0}
+
+ul.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+ul.pts li{position:relative;padding-left:30px;font-size:24px;line-height:1.42;color:var(--text)}
+ul.pts li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:3px;background:var(--k,#c9d1e3)}
+ul.pts li small{display:block;color:var(--text2);font-size:20px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--card-b);background:rgba(255,255,255,.05);color:var(--text);white-space:nowrap;vertical-align:middle}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none}
+.sw.r{background:var(--lockR)} .sw.f{background:var(--free)} .sw.w{background:var(--lockW)} .sw.g{background:#5b6478}
+.sw.seq{background:var(--seq)} .sw.par{background:var(--par)} .sw.pc{background:var(--pc)}
+.sw.hatch{background:repeating-linear-gradient(45deg,#4a5368 0 3px,transparent 3px 7px);border:1px solid #4a5368}
+code.i{font-family:var(--mono);font-size:.86em;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#dfe6f5}
+.ic{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Codi ---------- */
+pre.code{margin:0;font-family:var(--mono);font-size:20px;line-height:1.5;background:#0a0f1d;border:1px solid var(--card-b);border-radius:20px;padding:20px 0;overflow:hidden;position:relative;color:#d6deeb;box-shadow:0 30px 70px -40px rgba(0,0,0,.9)}
+pre.code.sm{font-size:18px}
+pre.code .ln{display:block;position:relative;padding:0 26px 0 24px;border-left:4px solid transparent;white-space:pre;min-height:1.5em}
+pre.code .ln.csr{background:rgba(210,142,5,.14);border-left-color:var(--lockR)}
+pre.code .ln.csw{background:rgba(226,77,139,.14);border-left-color:var(--lockW)}
+pre.code .ln.free{background:rgba(51,140,237,.15);border-left-color:var(--free)}
+pre.code .ln.wait{background:rgba(0,168,136,.14);border-left-color:var(--pc)}
+pre.code .ln.hl{background:rgba(255,255,255,.07);border-left-color:#dfe5f2}
+pre.code .tag{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.02em;padding:3px 11px;border-radius:999px;color:#0c1020}
+.ln.csr .tag{background:var(--lockR-t)} .ln.csw .tag{background:var(--lockW-t)} .ln.free .tag{background:var(--free-t)} .ln.wait .tag{background:var(--pc-t)} .ln.hl .tag{background:#e3e8f3}
+.codecap{position:absolute;top:10px;right:16px;font-family:var(--mono);font-size:14px;color:var(--text3)}
+.tok-kw{color:#c792ea}.tok-ty{color:#ffcb6b}.tok-fn{color:#82aaff}.tok-cm{color:#66728c;font-style:italic}.tok-st{color:#c3e88d}.tok-nu{color:#f78c6c}.tok-sync{color:#ffd479;font-weight:700}
+
+/* ---------- 1 · Portada ---------- */
+#lanes{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent 56%,#000 76%);mask-image:linear-gradient(90deg,transparent 56%,#000 76%)}
+#lanes .lane{stroke:rgba(255,255,255,.06);stroke-width:2}
+#lanes .pk{animation:flow var(--dur) linear var(--del) infinite}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(1250px)}}
+.title-block{position:relative;margin-top:90px;max-width:1200px}
+.mega{font-size:150px;line-height:.96;margin:26px 0 0;font-weight:820;letter-spacing:-.045em}
+.grad{background:linear-gradient(90deg,var(--par-t) 0%,var(--pc-t) 60%,#b7f5e4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:30px;line-height:1.45;color:var(--text2);margin:30px 0 0;max-width:960px}
+.vchips{display:flex;gap:14px;margin-top:34px}
+.vchip{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:22px;padding:9px 18px;border-radius:12px;border:1px solid var(--card-b);background:rgba(255,255,255,.04)}
+.vchip::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+.vchip.seq{--c:var(--seq)} .vchip.par{--c:var(--par)} .vchip.pc{--c:var(--pc)}
+.team{position:absolute;left:120px;bottom:120px;display:flex;align-items:flex-end;gap:46px}
+.person{display:flex;align-items:center;gap:16px;font-size:25px}
+.person .av{width:56px;height:56px;font-size:19px;border:0}
+.person small{display:block;font-size:18px;color:var(--text3);font-weight:500;margin-top:2px}
+.meta{position:absolute;right:120px;bottom:128px;text-align:right;font-size:19px;color:var(--text3);line-height:1.6}
+.meta b{color:var(--text2)}
+.ph{color:var(--lockR-t);border-bottom:2px dashed var(--lockR);padding:0 2px}
+
+/* ---------- 2 · Agenda ---------- */
+.agenda{display:flex;flex-direction:column;gap:16px;margin-top:40px;max-width:1500px}
+.ag{display:flex;align-items:center;gap:30px;padding:20px 28px;border-radius:20px;border:1px solid var(--card-b);background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.012));position:relative;overflow:hidden}
+.ag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#596379)}
+.ag.par{--c:var(--par)} .ag.pc{--c:var(--pc)} .ag.res{--c:linear-gradient(var(--seq),var(--par),var(--pc))}
+.ag .n{font-family:var(--mono);font-size:26px;color:var(--text3);width:44px}
+.ag b{font-size:30px;font-weight:700;display:block}
+.ag small{font-size:20px;color:var(--text2)}
+.ag .who{margin-left:auto;display:flex;gap:8px}
+.ag .who .av{width:38px;height:38px;font-size:14px}
+
+/* ---------- 3 · Problema ---------- */
+.hours{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:14px}
+.hours span{height:40px;border-radius:7px;display:grid;place-items:center;font-family:var(--mono);font-size:15px;color:var(--text3);border:1.5px dashed #3a4358}
+.hours span.p{border:1.5px solid #cfd8ea;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.fields{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:22px}
+.fields .f{padding:6px 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.fields .lab{font-family:var(--sans);font-size:15px;color:var(--text3);display:block;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.down{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--text2);font-size:20px}
+.down::before{content:"";width:2px;height:34px;background:linear-gradient(#cfd8ea,transparent);margin-left:22px}
+.reg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.reg div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--card-b)}
+.reg span{display:block;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.reg b{font-family:var(--mono);font-size:22px;font-weight:600}
+.reg small{display:block;font-family:var(--mono);font-size:15px;color:var(--text2)}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stat{padding:20px 24px;border-radius:20px;border:1px solid var(--card-b);background:rgba(255,255,255,.035)}
+.stat b{display:block;font-size:40px;font-weight:720;letter-spacing:-.02em}
+.stat span{font-size:19px;color:var(--text2)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:18px;color:var(--text2);margin:2px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.takeaway{display:flex;gap:18px;align-items:flex-start;padding:20px 26px;border-radius:18px;background:linear-gradient(90deg,rgba(51,140,237,.16),rgba(51,140,237,.04));border:1px solid rgba(51,140,237,.35);font-size:23px;line-height:1.42}
+.takeaway .ic{font-size:30px;color:var(--par-t);flex:none;margin-top:2px}
+
+/* ---------- Barres horitzontals (gràfics) ---------- */
+.hb{position:relative;padding-left:var(--lw);padding-right:96px;padding-top:var(--pt,0px)}
+.hb-grid{position:absolute;left:var(--lw);right:96px;top:var(--pt,0px);bottom:40px;pointer-events:none}
+.hb-grid i{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.hb-grid i.base{background:var(--axis)}
+.hb-ref{position:absolute;top:-4px;bottom:0;width:2px;margin-left:-1px;background:var(--seq);opacity:0;transition:opacity .5s .9s}
+.slide.active .hb-ref{opacity:1}
+.hb-ref span{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:17px;color:var(--text2);font-weight:550;display:flex;align-items:center;gap:7px}
+.hb-ref span::before{content:"";width:12px;height:3px;background:var(--seq);border-radius:2px}
+.hb-g{margin-left:calc(-1 * var(--lw));font-size:16px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:12px 0 2px;font-weight:650}
+.hb-row{position:relative;display:flex;align-items:center;height:var(--rh,38px);margin-left:calc(-1 * var(--lw));border-radius:8px}
+.hb-row:hover{background:rgba(255,255,255,.035)}
+.hb-l{width:var(--lw);flex:none;font-size:20px;color:var(--text2);font-family:var(--mono);white-space:nowrap}
+.hb-l em{font-style:normal;font-family:var(--sans);font-size:14px;font-weight:700;color:#0c1020;background:#e3e8f3;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.hb-t{position:relative;flex:1;height:100%}
+.hb-b{position:absolute;left:0;top:50%;height:var(--bh,22px);transform:translateY(-50%);width:0;border-radius:0 4px 4px 0;transition:width 1.05s var(--ease) calc(var(--k) * 60ms + 250ms)}
+.slide.active .hb-b{width:var(--w)}
+.hb-e{position:absolute;top:50%;height:2px;margin-top:-1px;background:#c9d1e3;opacity:0;transition:opacity .4s calc(var(--k) * 60ms + 1100ms)}
+.hb-e::before,.hb-e::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:#c9d1e3}
+.hb-e::before{left:0} .hb-e::after{right:0}
+.hb-v{position:absolute;top:50%;transform:translateY(-50%);font-size:19px;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap;opacity:0;transition:opacity .4s calc(var(--k) * 60ms + 1000ms)}
+.slide.active .hb-e,.slide.active .hb-v{opacity:1}
+.hb-ax{position:relative;height:28px;margin-top:10px}
+.hb-ax span{position:absolute;transform:translateX(-50%);font-size:16px;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb-axt{text-align:right;font-size:16px;color:var(--text3);margin-top:2px}
+.vt{all:unset;cursor:pointer;font-size:15px;font-weight:600;color:var(--text2);padding:5px 12px;border-radius:999px;border:1px solid var(--card-b);background:rgba(255,255,255,.04);margin-left:auto}
+.vt:hover{color:var(--text);background:rgba(255,255,255,.09)}
+.chart-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.chart-h h3{margin:0}
+.view-table{display:none}
+.tabmode .view-chart{display:none}
+.tabmode .view-table{display:block}
+table.dt{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums}
+table.dt th{font-weight:600;color:var(--text3);text-align:right;padding:6px 10px;border-bottom:1px solid var(--axis);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+table.dt td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);font-family:var(--mono)}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt tr.best td{background:rgba(255,255,255,.06);font-weight:700}
+
+/* ---------- 4 · Arquitectura ---------- */
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.ly{padding:16px 22px;border-radius:16px;border:1px solid var(--card-b);background:rgba(255,255,255,.04);font-family:var(--mono);font-size:23px;font-weight:600;position:relative}
+.ly small{display:block;font-family:var(--sans);font-weight:500;font-size:18px;color:var(--text2);margin-top:4px}
+.ly.main{border-top:4px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02))}
+.ly.seq{--c:var(--seq)} .ly.par{--c:var(--par)} .ly.pc{--c:var(--pc)}
+.ly.ghost{border-style:dashed;background:transparent;color:var(--text3);font-family:var(--sans);font-weight:500;font-size:19px;display:flex;align-items:center}
+.ly.s2{grid-column:span 2} .ly.s3{grid-column:span 3}
+.ly .tagl{position:absolute;right:16px;top:16px;font-family:var(--sans);font-size:14px;font-weight:650;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+.pipe{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:22px;margin-top:26px;color:var(--text2)}
+.pipe span{padding:8px 16px;border-radius:12px;border:1px solid var(--card-b);background:rgba(255,255,255,.05);color:var(--text)}
+.pipe i{font-style:normal;color:var(--text3)}
+
+/* ---------- 5 · Flux de paralelo ---------- */
+ol.flow{list-style:none;margin:0;padding:0;counter-reset:f;display:flex;flex-direction:column;gap:14px}
+ol.flow li{counter-increment:f;position:relative;padding:14px 20px 14px 68px;border-radius:16px;border:1px solid var(--card-b);background:rgba(255,255,255,.035);font-size:22px;line-height:1.4}
+ol.flow li::before{content:counter(f);position:absolute;left:18px;top:13px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:750;font-size:18px;background:rgba(51,140,237,.22);color:var(--par-t)}
+ol.flow li small{display:block;color:var(--text2);font-size:18px;margin-top:4px}
+.loopbox{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:18px;color:var(--text2)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:9px;font-size:17px;font-weight:650;color:#0c1020}
+.chip.r{background:var(--lockR-t)} .chip.f{background:var(--free-t)} .chip.w{background:var(--lockW-t)} .chip.g{background:#c9d1e3}
+
+/* ---------- 6 · Gantt ---------- */
+.gantt-wrap{padding:22px 28px 16px}
+#gantt{width:100%;height:auto;display:block}
+#gantt .lbl{fill:var(--text2);font-size:18px;font-family:var(--sans)}
+#gantt .sml{fill:var(--text3);font-size:14px;font-family:var(--sans)}
+#gantt .cell{animation:cellIn .35s ease both}
+#gantt .seg{transform-box:fill-box;transform-origin:left center;animation:segIn linear both}
+@keyframes segIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cellIn{from{opacity:0}to{opacity:1}}
+#gantt .phl{stroke:#fff;stroke-width:2;opacity:0;animation:phmove linear both,phfade .4s ease forwards}
+@keyframes phmove{from{transform:translateX(0);opacity:.85}to{transform:translateX(var(--dx));opacity:.85}}
+@keyframes phfade{from{opacity:.85}to{opacity:0}}
+.instant .blk,.instant .ptr{transition:none!important}
+.seg-r{fill:var(--lockR)} .seg-f{fill:var(--free)} .seg-w{fill:var(--lockW)} .seg-x{fill:url(#hatch)}
+.toggle{display:inline-flex;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--card-b)}
+.toggle button{all:unset;cursor:pointer;font-size:17px;font-weight:650;padding:7px 14px;border-radius:9px;color:var(--text2);white-space:nowrap}
+.toggle button.on{background:#e3e8f3;color:#0c1020}
+.gstats{display:flex;gap:30px;font-size:18px;color:var(--text2);margin-left:auto;white-space:nowrap;align-items:baseline}
+.gstats b{color:var(--text);font-variant-numeric:tabular-nums;font-size:22px}
+.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.mini3 .card{padding:20px 24px;font-size:var(--fs,21px);line-height:1.42}
+.mini3 .card b{display:block;font-size:22px;margin-bottom:6px}
+.mini3 .card span{color:var(--text2)}
+
+/* ---------- 7 · Callouts ---------- */
+.callouts{display:flex;flex-direction:column;gap:16px}
+.co{padding:18px 22px;border-radius:16px;border:1px solid var(--card-b);background:rgba(255,255,255,.04);font-size:21px;line-height:1.42}
+.co b{display:block;font-size:22px;margin-bottom:4px}
+.co span{color:var(--text2)}
+.co.key{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.07)}
+.leg3{display:flex;flex-direction:column;gap:10px;font-size:20px}
+.leg3 div{display:flex;align-items:center;gap:12px}
+.leg3 .sw{width:18px;height:18px}
+
+/* ---------- 8 · Anell ---------- */
+#ring{width:600px;height:509px;display:block;margin:0 auto}
+#ring .slotlab{fill:var(--text2);font-family:var(--mono);font-size:17px}
+#ring .stx{font-family:var(--sans);font-size:16px;font-weight:650}
+#ring .rptr{font-family:var(--mono);font-size:22px;font-weight:700;fill:#fff}
+.inv{font-size:20px;line-height:1.45}
+.inv li{margin-bottom:8px}
+.inv code{font-family:var(--mono);font-size:.92em;color:#dfe6f5}
+
+/* ---------- 10 · Simulació productor–consumidor ---------- */
+#pcsim{position:relative;width:1680px;height:410px}
+.sim-card{position:absolute;border-radius:20px;border:1px solid var(--card-b);background:rgba(255,255,255,.035)}
+.sim-card .nm{position:absolute;left:20px;top:16px;font-size:21px;font-weight:700}
+.sim-card .nm small{display:block;font-size:15px;color:var(--text3);font-weight:500}
+.state{position:absolute;left:20px;bottom:16px;font-size:15px;font-weight:650;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--text2);transition:background .3s,color .3s}
+.state.wait{background:rgba(226,77,139,.22);color:var(--lockW-t);animation:pulse 1.1s ease-in-out infinite}
+.state.busy{background:rgba(51,140,237,.22);color:var(--par-t)}
+.state.ok{background:rgba(0,168,136,.2);color:var(--pc-t)}
+.state.fin{background:rgba(255,255,255,.12);color:var(--text)}
+@keyframes pulse{50%{opacity:.55}}
+.monbox{position:absolute;left:470px;top:0;width:720px;height:410px;border-radius:24px;border:1.5px solid rgba(0,168,136,.45);background:linear-gradient(180deg,rgba(0,168,136,.08),rgba(0,168,136,.02))}
+.monbox .nm{position:absolute;left:22px;top:14px;font-size:18px;font-weight:700;color:var(--pc-t);letter-spacing:.02em}
+.monbox .nm small{color:var(--text3);font-weight:500;margin-left:8px}
+.slot{position:absolute;width:186px;height:134px;border-radius:16px;border:1px dashed #3b4459}
+.slot span{position:absolute;top:-28px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:16px;color:var(--text3)}
+.ptr{position:absolute;width:186px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;transition:left .6s var(--ease)}
+.ptr.in{top:58px;color:var(--text)} .ptr.out{top:300px;color:var(--text)}
+.blk{position:absolute;left:0;top:0;width:170px;height:118px;border-radius:14px;border:2px dashed #46506a;background:rgba(255,255,255,.02);transition:transform .8s cubic-bezier(.65,0,.35,1),background .3s,border-color .3s,box-shadow .3s;padding:10px 13px 15px;font-family:var(--mono);display:flex;flex-direction:column;justify-content:space-between;z-index:3}
+.blk .id{font-size:16px;color:var(--text2);display:flex;justify-content:space-between}
+.blk .lines{flex:1;margin:8px 0 6px;border-radius:4px;opacity:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 3px,transparent 3px 9px);transition:opacity .3s}
+.blk .tx{font-size:14px;color:var(--text2);white-space:nowrap}
+.blk .pg{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;overflow:hidden}
+.blk .pg i{display:block;height:100%;width:0;background:#fff}
+.blk.full{border:2px solid var(--pc);background:linear-gradient(180deg,rgba(0,168,136,.34),rgba(0,168,136,.12))}
+.blk.full .lines{opacity:.65}
+.blk.proc{border:2px solid var(--par);background:linear-gradient(180deg,rgba(51,140,237,.30),rgba(51,140,237,.1))}
+.blk.proc .lines{opacity:.4}
+.blk.proc .pg i{animation:pg var(--proc,3s) linear forwards}
+@keyframes pg{to{width:100%}}
+.blk.done{border:2px solid #4b5468;background:rgba(255,255,255,.05)}
+.blk.flash{box-shadow:0 0 0 6px rgba(255,255,255,.18),0 0 40px rgba(255,255,255,.25)}
+.flowarrow{position:absolute;font-size:15px;color:var(--text3);font-family:var(--mono);text-align:center}
+.flowarrow i{display:block;height:2px;margin-top:6px;background:linear-gradient(90deg,transparent,#5b6478)}
+.simbar{display:flex;align-items:center;gap:10px;margin:6px 0 26px}
+.simbar button{all:unset;cursor:pointer;font-size:16px;font-weight:650;padding:7px 14px;border-radius:10px;border:1px solid var(--card-b);background:rgba(255,255,255,.05);color:var(--text)}
+.simbar button:hover{background:rgba(255,255,255,.12)}
+.simbar button:disabled{opacity:.35;cursor:default}
+.simbar .sp{flex:1}
+.simstats{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;gap:16px;margin-top:30px}
+.simstats div{padding:14px 18px;border-radius:14px;border:1px solid var(--card-b);background:rgba(255,255,255,.035);font-size:17px;color:var(--text2)}
+.simstats b{display:block;font-family:var(--mono);font-size:24px;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+.simlog{font-family:var(--mono);font-size:17px;line-height:28px;color:var(--text2);margin-top:16px;height:56px;white-space:nowrap;overflow:hidden}
+.simlog b{color:var(--text);font-weight:600}
+.simlog .old{opacity:.45}
+
+/* ---------- 11 · Passos del final ---------- */
+.steps{position:relative;display:flex;flex-direction:column;gap:14px}
+.steps::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--pc),rgba(0,168,136,.1))}
+.st{position:relative;display:flex;gap:18px;align-items:flex-start}
+.st .k{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:750;font-size:19px;background:#0c2a26;border:1.5px solid var(--pc);color:var(--pc-t);z-index:1}
+.st div{font-size:21px;line-height:1.4;padding-top:2px}
+.st div small{display:block;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:650}
+.badges{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.badge{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;border:1px solid rgba(0,168,136,.4);background:rgba(0,168,136,.1);font-size:18px}
+.badge .ic{color:var(--pc-t);font-size:22px}
+
+/* ---------- 12 · Tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:22px}
+.tile{padding:32px 34px;border-radius:24px;border:1px solid var(--card-b);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));position:relative;overflow:hidden;min-height:268px}
+.tile .lab{font-size:19px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.tile .val{font-size:66px;font-weight:760;letter-spacing:-.03em;margin:14px 0 10px;display:flex;align-items:center;gap:14px}
+.tile .val .ic{font-size:40px;color:var(--pc-t)}
+.tile p{margin:0;font-size:22px;line-height:1.45;color:var(--text2)}
+.tile p code{font-family:var(--mono);font-size:.92em;color:#dfe6f5}
+
+/* ---------- 13 · Terminal ---------- */
+.term{border-radius:20px;overflow:hidden;border:1px solid var(--card-b);background:#070a12;box-shadow:0 40px 90px -40px rgba(0,0,0,.95)}
+.term .bar{display:flex;align-items:center;gap:8px;padding:14px 18px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--card-b)}
+.term .bar i{width:13px;height:13px;border-radius:50%;background:#3b4256}
+.term .bar span{margin-left:12px;font-family:var(--mono);font-size:15px;color:var(--text3)}
+.term pre{margin:0;padding:22px 26px;font-family:var(--mono);font-size:20px;line-height:1.6;color:#d6deeb;min-height:470px;white-space:pre-wrap}
+.term .pr{color:var(--pc-t)} .term .out{color:#9fe6c9} .term .cm{color:#66728c}
+.cursor{display:inline-block;width:11px;height:22px;background:#d6deeb;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- 16 · Comparació ---------- */
+.hero{padding:28px 32px;border-radius:24px;border:1px solid rgba(0,168,136,.45);background:radial-gradient(120% 140% at 0% 0%,rgba(0,168,136,.28),rgba(0,168,136,.04));}
+.hero .lab{font-size:18px;color:var(--pc-t);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.hero .big{font-size:130px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:14px 0 12px}
+.hero p{margin:0;font-size:22px;color:var(--text2);line-height:1.48}
+.meter{display:flex;align-items:center;gap:16px;height:50px}
+.meter .ml{width:150px;font-family:var(--mono);font-size:19px;color:var(--text2)}
+.meter .mt{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.07);position:relative}
+.meter .mt b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;transition:width 1.1s var(--ease) .5s}
+.slide.active .meter .mt b{width:var(--w)}
+.meter .mt::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--axis)}
+.meter .mv{width:120px;font-size:19px;font-variant-numeric:tabular-nums}
+.choice{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.choice span{font-family:var(--mono);font-size:24px;font-weight:700;padding:8px 16px;border-radius:12px;background:rgba(0,168,136,.16);border:1px solid rgba(0,168,136,.45)}
+
+/* ---------- 17-18 · Anàlisi ---------- */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.cols3 .card{padding:32px 32px 36px}
+.cols3 h3{display:flex;align-items:center;gap:14px;font-size:29px;margin-bottom:22px}
+.cols3 h3 .dot{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#0c1020}
+.cols3 ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:24px}
+.cols3 li{font-size:23px;line-height:1.42;padding-left:20px;position:relative}
+.cols3 li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--text3)}
+.cols3 li small{display:block;color:var(--text2);font-size:20px;margin-top:4px}
+.cols3 li .arrow{color:var(--text3)}
+.take{display:flex;flex-direction:column;gap:18px}
+.take .t1{display:flex;gap:22px;align-items:flex-start;padding:24px 28px;border-radius:20px;border:1px solid var(--card-b);background:rgba(255,255,255,.04)}
+.take .t1 .n{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--par),var(--pc));color:#fff}
+.take .t1 b{display:block;font-size:26px;margin-bottom:4px}
+.take .t1 span{font-size:21px;color:var(--text2);line-height:1.4}
+.thanks-row{display:flex;align-items:center;justify-content:space-between;margin-top:34px;padding-top:30px;border-top:1px solid var(--card-b)}
+.thanks{font-size:130px;font-weight:820;letter-spacing:-.045em;line-height:1}
+.thanks-row .people2{display:flex;gap:40px}
+
+/* ---------- Tooltip i cronòmetre ---------- */
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:360px;padding:12px 14px;border-radius:12px;background:rgba(14,19,33,.96);border:1px solid rgba(255,255,255,.14);color:var(--text);font-size:14px;line-height:1.5;box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;font-family:var(--sans)}
+#tip.on{opacity:1;transform:none}
+#tip b{font-weight:700}
+#tip .r{display:flex;justify-content:space-between;gap:18px;font-variant-numeric:tabular-nums}
+#tip .r span{color:var(--text2)}
+#timer{position:fixed;z-index:60;top:14px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(14,19,33,.92);border:1px solid rgba(255,255,255,.16);color:var(--text);font:600 15px/1.2 var(--mono);display:none;gap:14px;align-items:center}
+#timer.on{display:flex}
+#timer .late{color:#ff8a8a} #timer .early{color:#7fe3c3}
+
+@media (prefers-reduced-motion: reduce){
+  .orb,#lanes .pk,#ring .spin,.state.wait{animation:none!important}
+  .slide,.slide.active{transition:opacity .2s}
+}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:var(--bg)}
+  #stage{position:relative;left:0;top:0;transform:none!important;height:auto;overflow:visible;background:none}
+  .bg,.foot,.hud,#timer,#tip{display:none!important}
+  .slide{position:relative;inset:auto;width:1920px;height:1080px;opacity:1!important;visibility:visible!important;transform:none!important;page-break-after:always;background:var(--bg);overflow:hidden}
+  .rv,.step{opacity:1!important;transform:none!important;animation:none!important}
+  .hb-b{width:var(--w)!important;transition:none!important}
+  .hb-e,.hb-v,.hb-ref{opacity:1!important;transition:none!important}
+  .meter .mt b{width:var(--w)!important}
+}
+</style>
+</head>
+<body>
+<div id="stage" data-v="mix">
+  <div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="gridbg"></div></div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="hud">
+    <div class="brand"><span class="logo"><i></i></span><b>P4 · Programació concurrent</b><span class="sep">/</span><span id="hud-sec">Presentació</span></div>
+    <div class="speaker" id="speaker"><span class="avs" id="spk-avs"></span><span id="spk-name"></span></div>
+  </header>
+
+  <main id="deck">
+
+<!-- =================================================================== 1 -->
+<section class="slide" id="s1" data-speaker="Aleix i Marc" data-sec="Presentació" data-t="0:00" data-d="20" data-v="mix">
+  <svg id="lanes" viewBox="0 0 1920 1080" preserveAspectRatio="none"></svg>
+  <div class="title-block">
+    <div class="kicker rv" style="--i:0">Sistemes Operatius II · Pràctica 4</div>
+    <h1 class="mega rv" style="--i:1">Programació<br><span class="grad">concurrent</span></h1>
+    <p class="lead rv" style="--i:2">Mínims, màxims i absències de 3,6 milions de files de mesures de qualitat de l'aire (XVPCA), amb fils POSIX, mutex i monitors.</p>
+    <div class="vchips rv" style="--i:3"><span class="vchip seq">secuencial</span><span class="vchip par">paralelo</span><span class="vchip pc">prodcons</span></div>
+  </div>
+  <div class="team rv" style="--i:5">
+    <div class="person"><span class="av a">AM</span><div><b>Aleix Martínez Casamitjana</b></div></div>
+    <div class="person"><span class="av m">MV</span><div><b>Marc Vergés Santiago</b></div></div>
+  </div>
+  <div class="meta rv" style="--i:6"><b>Grup <span class="ph" id="grup">[Marc i Aleix]</span></b><br>Universitat de Barcelona · Facultat de Matemàtiques i Informàtica<br>Desembre 2026</div>
+</section>
+
+<!-- =================================================================== 2 -->
+<section class="slide" id="s2" data-speaker="Marc" data-sec="Presentació" data-t="0:20" data-d="15" data-v="mix">
+  <div class="kicker rv">Què explicarem</div>
+  <h1 class="t rv" style="--i:1">Del seqüencial al productor–consumidor</h1>
+  <div class="agenda">
+    <div class="ag rv" style="--i:2"><span class="n">01</span><div><b>El problema i on és el cost</b><small>Format de les dades · perfil amb Callgrind · estructura comuna</small></div><span class="who"><span class="av a">AM</span></span></div>
+    <div class="ag par rv" style="--i:3"><span class="n">02</span><div><b>paralelo · lectura compartida amb mutex</b><small>Estructura · repartiment de les línies · seccions crítiques · decisions</small></div><span class="who"><span class="av a">AM</span></span></div>
+    <div class="ag pc rv" style="--i:4"><span class="n">03</span><div><b>prodcons · monitor amb búfer circular</b><small>Búfer de blocs · productor i consumidors · intercanvi de punters · final</small></div><span class="who"><span class="av m">MV</span></span></div>
+    <div class="ag res rv" style="--i:5"><span class="n">04</span><div><b>Proves, execucions i rendiment</b><small>Correcció · execució a la MV · temps, acceleració i memòria</small></div><span class="who"><span class="av a">AM</span><span class="av m">MV</span></span></div>
+    <div class="ag rv" style="--i:6"><span class="n">05</span><div><b>Anàlisi crítica i conclusions</b><small>Avantatges · limitacions · dificultats · millores</small></div><span class="who"><span class="av a">AM</span><span class="av m">MV</span></span></div>
+  </div>
+</section>
+
+<!-- =================================================================== 3 -->
+<section class="slide" id="s3" data-speaker="Aleix" data-sec="El problema" data-t="0:35" data-d="30" data-v="seq">
+  <div class="head">
+    <div class="kicker rv">El problema</div>
+    <h1 class="t rv" style="--i:1">Per a cada ID: <em>mínim, màxim</em> i mesures absents</h1>
+  </div>
+  <div class="row" style="gap:34px">
+    <div class="col" style="width:800px">
+      <div class="card rv" style="--i:2">
+        <h3>Una fila del fitxer de mesures <small>26 camps: ID, data i H01…H24</small></h3>
+        <div class="fields">
+          <div><span class="lab">ID</span><span class="f">68</span></div>
+          <div><span class="lab">Data</span><span class="f">2026-11-10</span></div>
+          <div style="color:var(--text3);font-family:var(--sans);font-size:18px;margin-left:8px;align-self:flex-end;padding-bottom:8px">4 presents · 20 buides</div>
+        </div>
+        <div class="hours" id="hours"></div>
+        <div class="down">parse_line → update_register(&amp;registres[68])</div>
+        <div class="reg">
+          <div><span>Mínim</span><b>1.000</b><small>2026-11-10 · 01</small></div>
+          <div><span>Màxim</span><b>1.000</b><small>2026-11-10 · 01</small></div>
+          <div><span>Presents</span><b>+4</b></div>
+          <div><span>Absents</span><b>+20</b></div>
+        </div>
+      </div>
+      <div class="stats3 rv" style="--i:3">
+        <div class="stat"><b>3 651 763</b><span>files de dades</span></div>
+        <div class="stat"><b>87,6 M</b><span>posicions horàries</span></div>
+        <div class="stat"><b>774</b><span>IDs a la sortida TSV</span></div>
+      </div>
+    </div>
+    <div class="col grow">
+      <div class="card rv" style="--i:3">
+        <h3>On és el cost? <small>Callgrind · seqüencial · % d'instruccions (inclusiu)</small></h3>
+        <div class="legend">
+          <span><i class="sw f"></i>sense estat compartit</span>
+          <span><i class="sw w"></i>caldrà mutex de resultats</span>
+          <span><i class="sw r"></i>caldrà mutex de lectura</span>
+          <span><i class="sw g"></i>fil principal (cost fix)</span>
+        </div>
+        <div id="chart-prof"></div>
+        <div style="font-size:17px;color:var(--text3);margin-top:4px">Dins de <code class="i">parse_line</code>: <code class="i">strtod</code> sol ja és el 46.5 %.</div>
+      </div>
+      <div class="takeaway step">
+        <svg class="ic"><use href="#i-bolt"/></svg>
+        <div>L'anàlisi de línies és <b>el 76 % de la feina</b> i no comparteix res: s'executa en paral·lel, <b>fora de tot mutex</b>. Lectura i actualització seran seccions crítiques curtes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 4 -->
+<section class="slide" id="s4" data-speaker="Aleix" data-sec="Estructura comuna" data-t="1:05" data-d="20" data-v="mix">
+  <div class="head">
+    <div class="kicker rv">Estructura del programa</div>
+    <h1 class="t rv" style="--i:1">Tres versions, un mateix nucli</h1>
+    <p class="sub rv" style="--i:2">Només canvia com es reparteix la feina. La sincronització viu encapsulada en mòduls propis: cap fil toca l'estat protegit directament.</p>
+  </div>
+  <div class="layers">
+    <div class="ly main seq rv" style="--i:3">secuencial.c<small>un sol fil</small></div>
+    <div class="ly main par rv" style="--i:3">paralelo.c<small>main + <span class="mono">thread_exec</span> × H</small></div>
+    <div class="ly main pc rv" style="--i:3">prodcons.c<small>main = productor + <span class="mono">consumer_exec</span> × H</small></div>
+
+    <div class="ly ghost rv" style="--i:4">sense sincronització</div>
+    <div class="ly rv" style="--i:4">reader.c<span class="tagl">paralelo</span><small><span class="mono">FILE *</span> compartit + mutex de lectura</small></div>
+    <div class="ly rv" style="--i:4">monitor.c<span class="tagl">prodcons</span><small>búfer circular + mutex + <span class="mono">not_empty</span> / <span class="mono">not_full</span></small></div>
+
+    <div class="ly ghost rv" style="--i:5">—</div>
+    <div class="ly s2 rv" style="--i:5">block.c · results.c<span class="tagl">concurrents</span><small>blocs de fins a N línies de L = 512 B · registres + mutex de resultats · <span class="mono">process_block</span></small></div>
+
+    <div class="ly s3 rv" style="--i:6">measures.c<span class="tagl">totes</span><small><span class="mono">parse_line</span> (sense estat global, reentrant) · <span class="mono">update_register</span> (ordre total en els empats) · <span class="mono">read_measures</span></small></div>
+    <div class="ly s2 rv" style="--i:7">register.c<span class="tagl">totes</span><small>catàleg amb IDs consecutius 0…K−1 → <span class="mono">registres[id]</span> sense cerca · sortida TSV</small></div>
+    <div class="ly rv" style="--i:7">utils.c<span class="tagl">totes</span><small>validació de dates, valors i H, N, B</small></div>
+  </div>
+  <div class="pipe rv" style="--i:8"><b style="font-family:var(--sans);color:var(--seq-t);font-size:20px">Seqüencial:</b><span>fgets</span><i>→</i><span>parse_line</span><i>→</i><span>update_register</span><i>→</i><span>print_results</span><b style="font-family:var(--sans);font-weight:500;color:var(--text3);font-size:19px;margin-left:10px">el fitxer mai no es carrega sencer en memòria</b></div>
+</section>
+
+<!-- =================================================================== 5 -->
+<section class="slide" id="s5" data-speaker="Aleix" data-sec="paralelo" data-t="1:25" data-d="30" data-v="par">
+  <div class="head">
+    <div class="kicker rv">paralelo · estructura general</div>
+    <h1 class="t rv" style="--i:1"><em>H fils</em> que es reparteixen el mateix fitxer</h1>
+  </div>
+  <div class="row" style="gap:34px">
+    <ol class="flow" style="width:770px">
+      <li class="rv" style="--i:2"><b>Carrega el catàleg</b> <small>vector de K registres: el d'un ID és <span class="mono">registres[id]</span></small></li>
+      <li class="rv" style="--i:3"><b>Obre les mesures i descarta la capçalera</b></li>
+      <li class="rv" style="--i:4"><b>Crea dos objectes compartits</b>
+        <div class="loopbox" style="background:none;padding:6px 0 0"><span class="chip r"><svg class="ic"><use href="#i-lock"/></svg>Reader · FILE * + mutex de lectura</span><span class="chip w"><svg class="ic"><use href="#i-lock"/></svg>Results · registres + mutex de resultats</span></div></li>
+      <li class="rv" style="--i:5"><b><span class="mono">pthread_create</span> × H</b> <small>cada fil rep el seu <span class="mono">ThreadArgs</span>: reader*, results*, N i error</small>
+        <div class="loopbox">cada fil, en bucle: <span class="chip r">1 · llegeix bloc</span>→<span class="chip f">2 · analitza</span>→<span class="chip w">3 · actualitza</span>→<span class="chip g">4 · reutilitza el bloc</span></div></li>
+      <li class="rv" style="--i:6"><b><span class="mono">pthread_join</span> × H</b> <small>si cap fil ha marcat error → <span class="mono">print_results</span></small></li>
+    </ol>
+    <div class="grow rv" style="--i:4">
+      <pre class="code" data-src="c-thread" data-mark="10:csr:1 · lectura protegida|11:hl:2–3 · anàlisi + actualització|15:hl:4 · reutilitza el bloc"><span class="codecap">paralelo.c</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 6 -->
+<section class="slide" id="s6" data-speaker="Aleix" data-sec="paralelo" data-t="1:55" data-d="25" data-v="par">
+  <div class="head" style="margin-bottom:22px">
+    <div class="kicker rv">paralelo · repartiment de les línies</div>
+    <h1 class="t rv" style="--i:1">Blocs de N línies consecutives, <em>repartiment dinàmic</em></h1>
+  </div>
+  <div class="card gantt-wrap rv" style="--i:2">
+    <div style="display:flex;align-items:center;gap:22px;margin-bottom:12px">
+      <div class="toggle" id="gtog"><button data-n="1" class="on">N petit (N = 1)</button><button data-n="6">N gran (N = 6)</button></div>
+      <div class="gstats"><span>entrades al mutex de lectura <b id="g-acc">26</b></span><span>temps total <b id="g-tot">100 %</b></span></div>
+    </div>
+    <div class="legend" style="margin:0 0 2px">
+      <span><i class="sw r"></i>llegeix bloc (mutex de lectura)</span>
+      <span><i class="sw f"></i>analitza línia (sense mutex)</span>
+      <span><i class="sw w"></i>actualitza fila (mutex de resultats)</span>
+      <span><i class="sw hatch"></i>espera el mutex</span>
+    </div>
+    <svg id="gantt" viewBox="0 0 1620 300"></svg>
+    <div style="font-size:15px;color:var(--text3);text-align:right;margin-top:-2px">Esquema il·lustratiu (24 línies, 2 fils), no a escala: les mesures reals són a la secció de resultats.</div>
+  </div>
+  <div class="mini3">
+    <div class="card rv" style="--i:3"><b>Qui acaba, demana més</b><span>El fil que acaba un bloc en demana el següent: la càrrega queda equilibrada. L'últim bloc pot tenir menys de N files.</span></div>
+    <div class="card rv" style="--i:4"><b>Un bloc = una entrada al mutex</b><span>Cada <code class="i">fgets</code> és atòmic, però la seqüència no: així les línies del bloc són consecutives i la resta d'una línia &gt; 511 B es descarta abans que la llegeixi un altre fil.</span></div>
+    <div class="card rv" style="--i:5"><b>N gran → menys contenció</b><span>Entrades al mutex de lectura: ≈&#8239;3,65&#8239;M amb N&#8239;=&#8239;1 i 3&#8239;652 amb N&#8239;=&#8239;1000. Memòria dels blocs: H&#8239;×&#8239;N&#8239;×&#8239;L ≤ 2&#8239;MB.</span></div>
+  </div>
+  <span class="step" data-act="gantt6"></span>
+</section>
+
+<!-- =================================================================== 7 -->
+<section class="slide" id="s7" data-speaker="Aleix" data-sec="paralelo" data-t="2:20" data-d="30" data-v="par">
+  <div class="head" style="margin-bottom:26px">
+    <div class="kicker rv">paralelo · seccions crítiques i exclusió mútua</div>
+    <h1 class="t rv" style="--i:1">Dos mutex, <em>seccions crítiques mínimes</em></h1>
+  </div>
+  <div class="row" style="gap:32px">
+    <div class="rv" style="--i:2;width:1060px">
+      <pre class="code" style="font-size:19px" data-src="c-cs" data-mark="2-4:csr:mutex de lectura|11:free:sense mutex|18-20:csw:mutex de resultats"><span class="codecap">reader.c · results.c</span></pre>
+    </div>
+    <div class="callouts grow">
+      <div class="co rv" style="--i:3">
+        <div class="leg3">
+          <div><i class="sw r"></i><span><b style="display:inline">Lectura:</b> només copia N línies al bloc privat</span></div>
+          <div><i class="sw f"></i><span><b style="display:inline">Anàlisi:</b> sobre una <span class="mono">Measure</span> local</span></div>
+          <div><i class="sw w"></i><span><b style="display:inline">Resultats:</b> 24 hores d'una fila, 1 entrada</span></div>
+        </div>
+      </div>
+      <div class="co key rv" style="--i:4"><b>Mai els dos mutex alhora</b><span>El bloc es llegeix sencer abans de processar-lo → no hi pot haver interbloqueig.</span></div>
+      <div class="co rv" style="--i:5"><b>Només <span class="mono">pthread_mutex</span></b><span>Sense semàfors ni espera activa, com demana l'enunciat. Els fils bloquejats dormen.</span></div>
+      <div class="co rv" style="--i:6"><b>Compartit vs privat</b><span>Compartits: <span class="mono">Reader</span>, <span class="mono">Results</span>. Privats: el bloc, la <span class="mono">Measure</span> i <span class="mono">args[i]</span>.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 8 -->
+<section class="slide" id="s8" data-speaker="Marc" data-sec="prodcons" data-t="2:50" data-d="30" data-v="pc">
+  <div class="head" style="margin-bottom:26px">
+    <div class="kicker rv">prodcons · disseny del búfer circular</div>
+    <h1 class="t rv" style="--i:1">Un monitor amb <em>B punters a bloc</em></h1>
+  </div>
+  <div class="row" style="gap:36px;align-items:flex-start">
+    <div class="rv" style="--i:2;width:860px">
+      <pre class="code sm" data-src="c-struct" data-mark="1:hl|8:hl|14-16:wait"><span class="codecap">block.h · monitor.h</span></pre>
+    </div>
+    <div class="grow">
+      <div class="rv" style="--i:3"><svg id="ring" viewBox="-70 -20 660 560"></svg></div>
+      <ul class="pts inv rv" style="--i:4;margin-top:6px;--k:var(--pc)">
+        <li><code>0 ≤ count ≤ B</code> i <code>in = (out + count) mod B</code></li>
+        <li>Cada posició conté <b>sempre</b> un bloc: els plens van de <code>out</code> a <code>out+count−1</code></li>
+        <li><code>closed</code> només passa de 0 a 1</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 9 -->
+<section class="slide" id="s9" data-speaker="Marc" data-sec="prodcons" data-t="3:20" data-d="30" data-v="pc">
+  <div class="head" style="margin-bottom:22px">
+    <div class="kicker rv">prodcons · productor i consumidors</div>
+    <h1 class="t rv" style="--i:1"><em>1 productor</em>, H consumidors, 2 variables de condició</h1>
+  </div>
+  <div class="row" style="gap:26px">
+    <div class="grow rv" style="--i:2">
+      <pre class="code sm" data-src="c-put" data-mark="3-5:wait:espera: búfer ple|6-8:hl:intercanvi"><span class="codecap">productor · monitor_put</span></pre>
+    </div>
+    <div class="grow rv" style="--i:3">
+      <pre class="code sm" data-src="c-get" data-mark="3-5:wait:espera: buit i obert|10-12:hl:intercanvi"><span class="codecap">consumidor · monitor_get</span></pre>
+    </div>
+  </div>
+  <div class="mini3" style="margin-top:20px;--fs:19px">
+    <div class="card rv" style="--i:4"><b>Fora del mutex del monitor</b><span>El productor llegeix el bloc (<code class="i">read_block</code>) i el consumidor el processa (<code class="i">process_block</code>) sense tenir-lo.</span></div>
+    <div class="card rv" style="--i:5"><b><code class="i">while</code>, no <code class="i">if</code></b><span>En despertar, un altre consumidor pot haver-se endut el bloc; i hi ha despertars espuris i el <code class="i">broadcast</code> del final.</span></div>
+    <div class="card rv" style="--i:6"><b><code class="i">signal</code> n'hi ha prou</b><span>Cada inserció aporta un sol bloc → un consumidor; a <code class="i">not_full</code> només hi espera el productor.</span></div>
+  </div>
+</section>
+
+<!-- =================================================================== 10 -->
+<section class="slide" id="s10" data-speaker="Marc" data-sec="prodcons" data-t="3:50" data-d="25" data-v="pc">
+  <div class="head" style="margin-bottom:18px">
+    <div class="kicker rv">prodcons · evitar còpies</div>
+    <h1 class="t rv" style="--i:1"><em>Swap de punters</em> en lloc de <span class="mono" style="font-size:.9em">strcpy</span></h1>
+  </div>
+  <div class="simbar rv" style="--i:2">
+    <button id="sim-auto">❚❚ Pausa</button>
+    <button id="sim-put">Productor: read_block + put</button>
+    <button id="sim-g0">Consumidor 0: get</button>
+    <button id="sim-g1">Consumidor 1: get</button>
+    <button id="sim-close">Productor: close</button>
+    <span class="sp"></span>
+    <span style="font-size:16px;color:var(--text3)">Simulació amb B = 3, H = 2, 8 blocs</span>
+    <button id="sim-reset">↺ Reinicia</button>
+  </div>
+  <div id="pcsim" class="rv" style="--i:3"></div>
+  <div class="simstats rv" style="--i:4">
+    <div>estat del monitor<b id="sim-state">count=0 in=0 out=0</b></div>
+    <div>punters intercanviats<b id="sim-swaps">0</b></div>
+    <div>bytes de línies copiats<b id="sim-bytes" style="color:var(--pc-t)">0 B</b></div>
+    <div>amb strcpy, dins el mutex<b id="sim-strcpy" style="color:var(--lockW-t)">0 MB</b></div>
+  </div>
+  <div class="simlog" id="sim-log"></div>
+</section>
+
+<!-- =================================================================== 11 -->
+<section class="slide" id="s11" data-speaker="Marc" data-sec="prodcons" data-t="4:15" data-d="30" data-v="pc">
+  <div class="head" style="margin-bottom:24px">
+    <div class="kicker rv">prodcons · senyal de final i terminació neta</div>
+    <h1 class="t rv" style="--i:1">Tancar, <em>despertar tothom</em>, acabar net</h1>
+  </div>
+  <div class="row" style="gap:36px">
+    <div class="rv" style="--i:2;width:930px">
+      <pre class="code sm" data-src="c-end" data-mark="5:hl|9-10:wait:closed = 1 + broadcast|16:wait:0 = tancat i buit|18:hl"><span class="codecap">prodcons.c · monitor.c</span></pre>
+    </div>
+    <div class="grow">
+      <div class="steps">
+        <div class="st rv" style="--i:3"><span class="k">1</span><div><small>Productor</small>Insereix l'últim bloc, encara que tingui menys de N files</div></div>
+        <div class="st rv" style="--i:4"><span class="k">2</span><div><small>monitor_close</small><span class="mono">closed = 1</span> + <span class="mono">broadcast(not_empty)</span>: s'han de despertar <b>tots</b></div></div>
+        <div class="st rv" style="--i:5"><span class="k">3</span><div><small>Consumidors</small>El <span class="mono">while</span> torna a comprovar; processen els blocs pendents</div></div>
+        <div class="st rv" style="--i:6"><span class="k">4</span><div><small>monitor_get</small><span class="mono">count == 0</span> i tancat → retorna 0 i el fil acaba</div></div>
+        <div class="st rv" style="--i:7"><span class="k">5</span><div><small>main</small><span class="mono">pthread_join</span> × H i allibera els <b>B + H + 1</b> blocs, cadascun una vegada</div></div>
+      </div>
+      <div class="badges rv" style="--i:8">
+        <span class="badge"><svg class="ic"><use href="#i-check"/></svg>Memcheck: 0 errors, 0 fuites</span>
+        <span class="badge"><svg class="ic"><use href="#i-check"/></svg>Helgrind: 0 errors</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 12 -->
+<section class="slide" id="s12" data-speaker="Aleix" data-sec="Proves" data-t="4:45" data-d="25" data-v="res">
+  <div class="head">
+    <div class="kicker rv">Proves · correcció</div>
+    <h1 class="t rv" style="--i:1">La mateixa sortida, sempre</h1>
+  </div>
+  <div class="tiles">
+    <div class="tile rv" style="--i:2"><div class="lab">Configuracions verificades</div><div class="val">19 / 19 <svg class="ic"><use href="#i-check"/></svg></div><p>10 de <code>paralelo</code> i 9 de <code>prodcons</code>, idèntiques al seqüencial amb <code>cmp</code> abans de mesurar.</p></div>
+    <div class="tile rv" style="--i:3"><div class="lab">Presents + absents</div><div class="val">87 642 312</div><p>= 24 × 3 651 763 files. Per ID, els 774 IDs també quadren amb 24 × files.</p></div>
+    <div class="tile rv" style="--i:4"><div class="lab">Empats d'extrems</div><div class="val">20 / 20 <svg class="ic"><use href="#i-check"/></svg></div><p>Valor → data més antiga → hora menor és un ordre total: el resultat no depèn de l'ordre dels fils.</p></div>
+    <div class="tile rv" style="--i:5"><div class="lab">Memòria i carreres</div><div class="val">0 errors</div><p>Memcheck i Helgrind a les tres versions, també pel camí d'error: totes les reserves s'alliberen.</p></div>
+    <div class="tile rv" style="--i:6"><div class="lab">Fitxers de prova</div><div class="val">13 + 20</div><p>Vàlids (empats, buits, línia de 511 B, 29 de febrer…) i malformats, que acaben amb <code>EXIT_FAILURE</code>.</p></div>
+    <div class="tile rv" style="--i:7"><div class="lab">Casos límit del búfer</div><div class="val">B = 1 · H = 8</div><p>Més consumidors que blocs, l'últim bloc incomplet, un sol bloc i el fitxer només amb capçalera.</p></div>
+  </div>
+</section>
+
+<!-- =================================================================== 13 -->
+<section class="slide" id="s13" data-speaker="Aleix" data-sec="Proves" data-t="5:10" data-d="25" data-v="res">
+  <div class="head" style="margin-bottom:26px">
+    <div class="kicker rv">Proves · execució real</div>
+    <h1 class="t rv" style="--i:1">A la màquina virtual de l'assignatura</h1>
+  </div>
+  <div class="row" style="gap:34px">
+    <div class="term rv" style="--i:2;width:1080px">
+      <div class="bar"><i></i><i></i><i></i><span>so2@mv: ~/P4/src</span></div>
+      <pre id="term"></pre>
+    </div>
+    <div class="col grow">
+      <div class="card rv" style="--i:3">
+        <h3>Temps mitjans <small>XVPCA.csv</small></h3>
+        <table class="dt">
+          <thead><tr><th>Versió</th><th>real (s)</th><th>desv.</th></tr></thead>
+          <tbody>
+            <tr><td><i class="sw seq"></i> secuencial</td><td>4.878</td><td>0.061</td></tr>
+            <tr><td><i class="sw par"></i> paralelo 2 1000</td><td>2.734</td><td>0.021</td></tr>
+            <tr class="best"><td><i class="sw pc"></i> prodcons 2 1000 1</td><td>2.050</td><td>0.060</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card rv" style="--i:4;font-size:19px;line-height:1.55;color:var(--text2)">
+        <h3>Protocol de mesura</h3>
+        Ubuntu 22.04 · aarch64 · <b style="color:var(--text)">2 CPU lògiques</b> · gcc 11.4 <span class="mono">-O2</span><br>
+        1 execució d'escalfament + 5 repeticions amb <span class="mono">/usr/bin/time</span>, sortida a <span class="mono">/dev/null</span><br>
+        Tot automatitzat a <span class="mono">exemple.sh</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 14 -->
+<section class="slide" id="s14" data-speaker="Marc" data-sec="Rendiment" data-t="5:35" data-d="25" data-v="par">
+  <div class="head" style="margin-bottom:22px">
+    <div class="kicker rv">Resultats · paralelo</div>
+    <h1 class="t rv" style="--i:1">N gran redueix la contenció; <em>H = 4 no aporta res</em></h1>
+  </div>
+  <div class="row" style="gap:30px">
+    <div class="card rv" id="card-par" style="--i:2;width:1010px;padding:22px 28px 16px">
+      <div class="chart-h"><h3>Temps real mitjà <small>± desviació · 5 repeticions</small></h3><button class="vt">Taula</button></div>
+      <div class="view-chart" id="chart-par" style="margin-top:34px"></div>
+      <div class="view-table" id="table-par"></div>
+    </div>
+    <div class="callouts grow">
+      <div class="co rv" style="--i:3"><b>H = 1 ≈ seqüencial</b><span>≈ 4.84 s per a tots els N: un mutex sense competència és pràcticament gratuït.</span></div>
+      <div class="co key rv" style="--i:4"><b>H = 2: de 3.98 s a 2.73 s</b><span>De N = 1 a N = 1000 (−31 %). El temps <span class="mono">sys</span> baixa de 0.47 a 0.17 s: és la competència pel mutex.</span></div>
+      <div class="co rv" style="--i:5"><b>H = 4: sobreassignació</b><span>Només hi ha 2 CPU: no millora H = 2 i amb N = 1 és pitjor (més fils competint pel mateix mutex).</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 15 -->
+<section class="slide" id="s15" data-speaker="Marc" data-sec="Rendiment" data-t="6:00" data-d="25" data-v="pc">
+  <div class="head" style="margin-bottom:22px">
+    <div class="kicker rv">Resultats · prodcons (N = 1000)</div>
+    <h1 class="t rv" style="--i:1">B no canvia el temps, <em>només la memòria</em></h1>
+  </div>
+  <div class="row" style="gap:30px">
+    <div class="card rv" id="card-pc" style="--i:2;width:1010px;padding:22px 28px 16px">
+      <div class="chart-h"><h3>Temps real mitjà <small>± desviació · 5 repeticions</small></h3><button class="vt">Taula</button></div>
+      <div class="view-chart" id="chart-pc" style="margin-top:34px"></div>
+      <div class="view-table" id="table-pc"></div>
+    </div>
+    <div class="col grow" style="gap:18px">
+      <div class="card rv" style="--i:3;padding:20px 24px 12px">
+        <h3 style="font-size:21px">Memòria màxima amb H = 2 <small>MB</small></h3>
+        <div id="chart-mem"></div>
+      </div>
+      <div class="co rv" style="--i:4"><b>Diferències dins la desviació</b><span>H = 2: 2.050 ± 0.060 · 2.072 ± 0.061 · 2.126 ± 0.083 s. Cada bloc més ocupa ≈ 512 KB (N × L).</span></div>
+      <div class="co rv" style="--i:5"><b>H = 1 → 2: −37 %</b><span>Hipòtesi: amb H = 1 el consumidor és l'etapa lenta. Amb H = 2 ja s'usen 1.9 de les 2 CPU.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 16 -->
+<section class="slide" id="s16" data-speaker="Marc" data-sec="Rendiment" data-t="6:25" data-d="25" data-v="res">
+  <div class="head" style="margin-bottom:22px">
+    <div class="kicker rv">Comparació de les tres versions</div>
+    <h1 class="t rv" style="--i:1">Solapar lectura i càlcul guanya</h1>
+  </div>
+  <div class="row" style="gap:30px">
+    <div class="col" style="width:1000px;gap:20px">
+      <div class="card rv" id="card-cmp" style="--i:2;padding:22px 28px 14px">
+        <div class="chart-h"><h3>Millor configuració de cada versió <small>temps real (s)</small></h3><button class="vt">Taula</button></div>
+        <div class="view-chart" id="chart-cmp" style="margin-top:12px"></div>
+        <div class="view-table" id="table-cmp"></div>
+      </div>
+      <div class="card rv" style="--i:3;padding:20px 28px">
+        <h3 style="font-size:21px">CPU utilitzada <small>(user + sys) / real · màxim 2 CPU</small></h3>
+        <div class="meter"><span class="ml">secuencial</span><span class="mt"><b style="--w:31%;background:var(--seq)"></b></span><span class="mv">0.62 CPU</span></div>
+        <div class="meter"><span class="ml">paralelo</span><span class="mt"><b style="--w:66.5%;background:var(--par)"></b></span><span class="mv">1.33 CPU</span></div>
+        <div class="meter"><span class="ml">prodcons</span><span class="mt"><b style="--w:95.5%;background:var(--pc)"></b></span><span class="mv">1.91 CPU</span></div>
+      </div>
+    </div>
+    <div class="col grow" style="gap:20px">
+      <div class="hero rv" style="--i:4">
+        <div class="lab">Acceleració de prodcons</div>
+        <div class="big">S = 2.38</div>
+        <p>Més de 2 amb només 2 CPU: el seqüencial només aprofita 0.62 CPU perquè part del temps espera la lectura. A prodcons el productor llegeix mentre els consumidors calculen.</p>
+      </div>
+      <div class="card step">
+        <h3>Elecció final</h3>
+        <div class="choice"><span>prodcons</span><span>H = 2</span><span>N = 1000</span><span>B = 1</span></div>
+        <div style="font-size:19px;line-height:1.5;color:var(--text2)">N: menor temps amb H = 2 (criteri de l'enunciat) · H: tantes com CPU · B: mateix temps i la menor memòria (3.5 MB davant 11.2 MB).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 17 -->
+<section class="slide" id="s17" data-speaker="Aleix" data-sec="Anàlisi crítica" data-t="6:50" data-d="35" data-v="mix">
+  <div class="head">
+    <div class="kicker rv">Anàlisi crítica</div>
+    <h1 class="t rv" style="--i:1">Què funciona, què limita i què ens va costar</h1>
+  </div>
+  <div class="cols3">
+    <div class="card rv" style="--i:2">
+      <h3><span class="dot" style="background:var(--pc-t)">+</span>Avantatges</h3>
+      <ul>
+        <li>Sortida idèntica i determinista a les tres versions</li>
+        <li>Seccions crítiques mínimes: l'anàlisi (76 %) sempre fora</li>
+        <li>Zero còpies: el monitor només intercanvia punters</li>
+        <li>Memòria acotada, reservada una sola vegada i sense fuites</li>
+      </ul>
+    </div>
+    <div class="card rv" style="--i:3">
+      <h3><span class="dot" style="background:var(--lockW-t)">−</span>Limitacions</h3>
+      <ul>
+        <li>Mutex de resultats: una entrada per fila (3,65 M vegades)</li>
+        <li>La lectura continua sent seqüencial: un sol <span class="mono">FILE *</span></li>
+        <li>A les versions concurrents, els errors no indiquen la línia</li>
+        <li>Amb 2 CPU, més H o més B no aporten res</li>
+      </ul>
+    </div>
+    <div class="card rv" style="--i:4">
+      <h3><span class="dot" style="background:var(--lockR-t)">!</span>Dificultats → solució</h3>
+      <ul>
+        <li>Línies &gt; 511 B dins d'un bloc<small><span class="arrow">→</span> descartar-ne la resta dins el mateix mutex</small></li>
+        <li>Un consumidor troba un error<small><span class="arrow">→</span> continua consumint perquè el productor no es bloquegi</small></li>
+        <li>Blocs que canvien de propietari<small><span class="arrow">→</span> alliberar els B + H + 1 al final, una vegada</small></li>
+        <li>Callgrind (aarch64) amb el graf de crides erroni<small><span class="arrow">→</span> recalcular a partir del cost propi</small></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== 18 -->
+<section class="slide" id="s18" data-speaker="Marc" data-sec="Conclusions" data-t="7:25" data-d="20" data-v="mix">
+  <div class="head">
+    <div class="kicker rv">Conclusions</div>
+    <h1 class="t rv" style="--i:1">Què ens emportem</h1>
+  </div>
+  <div class="row" style="gap:30px;align-items:stretch">
+    <div class="take" style="width:1000px">
+      <div class="t1 rv" style="--i:2"><span class="n">1</span><div><b>La concurrència no és gratis: cal mesurar</b><span>H = 4 i B = 16 no milloren res; N = 1 penalitza per contenció.</span></div></div>
+      <div class="t1 rv" style="--i:3"><span class="n">2</span><div><b>Seccions crítiques curtes i encapsulades</b><span>El perfil diu què deixar fora del mutex; els monitors amb <span class="mono">while</span> eviten l'espera activa.</span></div></div>
+      <div class="t1 rv" style="--i:4"><span class="n">3</span><div><b>Solapar E/S i càlcul és el que més guanya</b><span>prodcons: S = 2.38 amb 2 CPU, davant 1.78 de paralelo.</span></div></div>
+    </div>
+    <div class="card rv grow" style="--i:5">
+      <h3 style="font-size:26px">Millores possibles</h3>
+      <ul class="pts" style="--k:var(--par);gap:20px">
+        <li style="font-size:22px">Resultats parcials per fil, fusionats després del <span class="mono">join</span>: cap mutex al camí calent</li>
+        <li style="font-size:22px">Instrumentar les esperes del monitor per confirmar les hipòtesis</li>
+        <li style="font-size:22px">Propagar la línia inicial del bloc als missatges d'error</li>
+      </ul>
+    </div>
+  </div>
+  <div class="thanks-row step">
+    <div class="thanks"><span class="grad">Gràcies!</span></div>
+    <div class="people2">
+      <div class="person"><span class="av a">AM</span><div><b>Aleix Martínez Casamitjana</b></div></div>
+      <div class="person"><span class="av m">MV</span><div><b>Marc Vergés Santiago</b></div></div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="foot">
+    <span class="hint" id="hint">← → per avançar · F pantalla completa · T cronòmetre</span>
+    <div class="progress"><i id="prog"></i></div>
+    <span class="num" id="num">01 / 18</span>
+    <div class="navb"><button id="bprev" aria-label="Anterior">‹</button><button id="bnext" aria-label="Següent">›</button></div>
+  </footer>
+</div>
+
+<div id="tip"></div>
+<div id="timer"><span id="tm-el">0:00</span><span id="tm-tg"></span><span id="tm-dl"></span></div>
+
+<!-- ============================ Codi mostrat (text pla, s'acoloreix en carregar) -->
+<script type="text/plain" id="c-thread">
+static void *thread_exec(void *arg) {
+  ThreadArgs *a = (ThreadArgs *) arg;
+  Block *b = block_alloc(a->N);      // bloc privat del fil
+  if (b == NULL) {
+    a->error = 1;
+    return NULL;
+  }
+
+  int n;
+  while ((n = reader_get_block(a->reader, b)) > 0) {
+    if (process_block(b, a->results) != 0) {
+      a->error = 1;
+      break;
+    }
+  }
+  if (n < 0) a->error = 1;
+  block_free(b);
+  return NULL;
+}
+</script>
+<script type="text/plain" id="c-cs">
+int reader_get_block(Reader *r, Block *b) {
+  pthread_mutex_lock(&r->mutex);
+  int n = read_block(r->f, b);       // fins a N línies seguides
+  pthread_mutex_unlock(&r->mutex);
+  return n;
+}
+
+int process_block(Block *block, Results *r) {
+  for (size_t i = 0; i < block->n_elems; i++) {
+    Measure m;                       // privada: pila del fil
+    if (parse_line(0, block->lines[i], &m, r->total) != 0) return -1;
+    results_update(r, &m);
+  }
+  return 0;
+}
+
+void results_update(Results *r, const Measure *m) {
+  pthread_mutex_lock(&r->mutex);
+  update_register(&r->registres[m->id], m);
+  pthread_mutex_unlock(&r->mutex);
+}
+</script>
+<script type="text/plain" id="c-struct">
+typedef struct {            // el "cell" de l'enunciat
+  size_t n_elems;           // files guardades (<= N)
+  size_t capacity;          // N
+  char **lines;             // N línies de L = 512 bytes
+} Block;
+
+typedef struct {
+  Block **buf;              // B punters a bloc
+  int capacity;             // B
+  int in;                   // on insereix el productor
+  int out;                  // d'on extreu un consumidor
+  int count;                // blocs plens
+  int closed;               // 1 = ja no hi haurà més blocs
+  pthread_mutex_t mutex;    // protegeix tot l'anterior
+  pthread_cond_t not_empty; // hi esperen els consumidors
+  pthread_cond_t not_full;  // hi espera el productor
+} Monitor;
+</script>
+<script type="text/plain" id="c-put">
+void monitor_put(Monitor *m, Block **block) {
+  pthread_mutex_lock(&m->mutex);
+  while (m->count == m->capacity) {
+    pthread_cond_wait(&m->not_full, &m->mutex);
+  }
+  Block *empty = m->buf[m->in];
+  m->buf[m->in] = *block;
+  *block = empty;              // s'endu un bloc lliure
+  m->in = (m->in + 1) % m->capacity;
+  m->count++;
+  pthread_cond_signal(&m->not_empty);
+  pthread_mutex_unlock(&m->mutex);
+}
+</script>
+<script type="text/plain" id="c-get">
+int monitor_get(Monitor *m, Block **block) {
+  pthread_mutex_lock(&m->mutex);
+  while (m->count == 0 && !m->closed) {
+    pthread_cond_wait(&m->not_empty, &m->mutex);
+  }
+  if (m->count == 0) {         // tancat i buit
+    pthread_mutex_unlock(&m->mutex);
+    return 0;
+  }
+  Block *full = m->buf[m->out];
+  m->buf[m->out] = *block;
+  *block = full;               // s'endu el bloc ple
+  m->out = (m->out + 1) % m->capacity;
+  m->count--;
+  pthread_cond_signal(&m->not_full);
+  pthread_mutex_unlock(&m->mutex);
+  return 1;
+}
+</script>
+<script type="text/plain" id="c-end">
+// Productor (fil principal)
+while ((n = read_block(dataset, prod_block)) > 0) {
+  monitor_put(&monitor, &prod_block);
+}
+monitor_close(&monitor);
+
+void monitor_close(Monitor *m) {
+  pthread_mutex_lock(&m->mutex);
+  m->closed = 1;
+  pthread_cond_broadcast(&m->not_empty);
+  pthread_mutex_unlock(&m->mutex);
+}
+
+static void *consumer_exec(void *arg) {
+  ConsumerArgs *a = (ConsumerArgs *) arg;
+  while (monitor_get(a->monitor, &a->block)) {
+    if (!a->error && process_block(a->block, a->results) != 0) {
+      a->error = 1;    // deixa de processar, però continua consumint
+    }
+  }
+  return NULL;
+}
+</script>
+
+<script>
+/* ======================================================================
+   Configuració: escriviu aquí el nom del grup (es mostra a la portada)
+   ====================================================================== */
+const NOM_GRUP = "Marc i Aleix";
+
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const stage = $('#stage');
+const slides = $$('.slide');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+if (NOM_GRUP.trim()) { const g = $('#grup'); g.textContent = NOM_GRUP; g.classList.remove('ph'); }
+
+/* ---------------- Escalat de l'escenari ---------------- */
+function fit(){
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------------- Ressaltat de codi C ---------------- */
+const KW = new Set('if else while for return break continue static void int long double char size_t typedef struct const sizeof unsigned'.split(' '));
+const TY = new Set('Block Monitor Reader Results Measure Register ThreadArgs ConsumerArgs pthread_mutex_t pthread_cond_t pthread_t FILE'.split(' '));
+function hlLine(s){
+  const re = /(\/\/.*$)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(s))) {
+    out += esc(s.slice(last, m.index));
+    const t = m[0];
+    if (m[1]) out += `<span class="tok-cm">${esc(t)}</span>`;
+    else if (m[2] || m[3]) out += `<span class="tok-st">${esc(t)}</span>`;
+    else if (m[4]) out += `<span class="tok-nu">${t}</span>`;
+    else {
+      const after = s.slice(re.lastIndex);
+      if (KW.has(t)) out += `<span class="tok-kw">${t}</span>`;
+      else if (TY.has(t)) out += `<span class="tok-ty">${t}</span>`;
+      else if (t === 'NULL') out += `<span class="tok-nu">${t}</span>`;
+      else if (/^\s*\(/.test(after)) out += t.startsWith('pthread_') ? `<span class="tok-sync">${t}</span>` : `<span class="tok-fn">${t}</span>`;
+      else out += t;
+    }
+    last = re.lastIndex;
+  }
+  return out + esc(s.slice(last));
+}
+$$('pre.code[data-src]').forEach(pre => {
+  const src = document.getElementById(pre.dataset.src).textContent.replace(/^\n/, '').replace(/\s+$/, '');
+  const lines = src.split('\n');
+  const cls = new Array(lines.length).fill(''), tags = {};
+  (pre.dataset.mark || '').split('|').filter(Boolean).forEach(spec => {
+    const [range, c, ...rest] = spec.split(':');
+    const label = rest.join(':');
+    const [a, b] = range.split('-').map(Number);
+    for (let i = a; i <= (b || a); i++) cls[i - 1] = c;
+    if (label) tags[a - 1] = label;
+  });
+  const cap = pre.innerHTML;
+  pre.innerHTML = cap + lines.map((l, i) =>
+    `<span class="ln ${cls[i]}">${hlLine(l) || ' '}${tags[i] ? `<span class="tag">${esc(tags[i])}</span>` : ''}</span>`).join('');
+});
+
+/* ---------------- Gràfic de barres horitzontals ---------------- */
+function hbar(el, cfg){
+  const lw = cfg.labelW || 200, pct = v => (v / cfg.max * 100);
+  let k = 0;
+  let h = `<div class="hb" style="--lw:${lw}px;--rh:${cfg.rowH || 38}px;--bh:${cfg.barH || 22}px">`;
+  h += `<div class="hb-grid">` + cfg.ticks.map(t => `<i class="${t === 0 ? 'base' : ''}" style="left:${pct(t)}%"></i>`).join('');
+  if (cfg.ref) h += `<b class="hb-ref" style="left:${pct(cfg.ref.v)}%"><span>${cfg.ref.label}</span></b>`;
+  h += `</div>`;
+  for (const g of cfg.groups) {
+    if (g.name) h += `<div class="hb-g">${g.name}</div>`;
+    for (const r of g.rows) {
+      const w = pct(r.v), hasE = r.sd != null;
+      const e0 = hasE ? pct(r.v - r.sd) : 0, e1 = hasE ? pct(r.v + r.sd) : w;
+      h += `<div class="hb-row" data-tip="${esc(r.tip || '')}" style="--k:${k++}">
+        <div class="hb-l">${r.label}${r.note ? `<em>${r.note}</em>` : ''}</div>
+        <div class="hb-t"><div class="hb-b" style="--w:${w}%;background:${r.color}"></div>
+        ${hasE ? `<div class="hb-e" style="left:${e0}%;width:${e1 - e0}%"></div>` : ''}
+        <div class="hb-v" style="left:calc(${Math.max(w, e1)}% + 12px)">${cfg.fmt(r.v)}</div></div></div>`;
+    }
+  }
+  h += `<div class="hb-ax">` + cfg.ticks.map(t => `<span style="left:${pct(t)}%">${cfg.tickFmt ? cfg.tickFmt(t) : t}</span>`).join('') + `</div>`;
+  if (cfg.axisTitle) h += `<div class="hb-axt">${cfg.axisTitle}</div>`;
+  el.innerHTML = h + `</div>`;
+}
+function table(el, head, rows, bestIdx){
+  el.innerHTML = `<table class="dt"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map((r, i) => `<tr class="${i === bestIdx ? 'best' : ''}">${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+}
+const tipRows = (title, pairs) => `<b>${title}</b>` + pairs.map(([a, b]) => `<div class="r"><span>${a}</span>${b}</div>`).join('');
+const C = { seq:'var(--seq)', par:'var(--par)', pc:'var(--pc)', r:'var(--lockR)', f:'var(--free)', w:'var(--lockW)', g:'#5b6478' };
+
+/* Perfil de Callgrind (diapositiva 3) */
+hbar($('#chart-prof'), {
+  max:100, ticks:[0,25,50,75,100], labelW:205, rowH:40, fmt:v => v.toFixed(1) + ' %', tickFmt:t => t + ' %',
+  groups:[{ rows:[
+    { label:'parse_line', v:76.4, color:C.f, tip:tipRows('parse_line', [['crides','2 359'],['cost propi','3.89 %'],['inclou strtod','46.5 %']]) },
+    { label:'print_results', v:12.96, color:C.g, tip:tipRows('print_results', [['quan','després del join'],['cost','fix (mateixos IDs)']]) },
+    { label:'update_register', v:6.2, color:C.w, tip:tipRows('update_register', [['crides','2 359 (1 per fila)'],['protecció','mutex de resultats']]) },
+    { label:'read_catalogo', v:2.6, color:C.g, tip:tipRows('read_catalogo', [['quan','abans de crear els fils']]) },
+    { label:'fgets', v:1.8, color:C.r, tip:tipRows('fgets', [['crides','3 139'],['protecció','mutex de lectura']]) },
+  ]}]
+});
+
+/* Dades mesurades (informe, P8, P10 i P12) */
+const SEQ = { real:4.878, sd:0.061, cpu:0.62, mem:1376 };
+const PAR = [ // H, N, real, desv, user, sys, mem KB, S
+  [1,1,4.820,0.085,2.802,0.208,1584,1.01],[1,100,4.862,0.059,2.826,0.184,1632,1.00],[1,1000,4.842,0.088,2.706,0.300,1708,1.01],
+  [2,1,3.978,0.029,3.390,0.466,1592,1.23],[2,10,3.932,0.072,3.298,0.448,1608,1.24],[2,100,2.874,0.024,3.468,0.250,1700,1.70],[2,1000,2.734,0.021,3.454,0.174,1848,1.78],
+  [4,1,4.048,0.056,3.418,0.608,1620,1.21],[4,100,2.934,0.032,3.440,0.318,1824,1.66],[4,1000,2.754,0.053,3.464,0.196,2872,1.77]];
+const PCD = [ // H, B, real, desv, user, sys, mem KB, S
+  [1,1,3.242,0.377,3.458,0.152,3088,1.50],[1,4,3.308,0.389,3.546,0.136,4660,1.47],[1,16,3.244,0.339,3.506,0.136,10944,1.50],
+  [2,1,2.050,0.060,3.652,0.254,3620,2.38],[2,4,2.072,0.061,3.698,0.256,5192,2.35],[2,16,2.126,0.083,3.818,0.250,11476,2.29],
+  [4,1,2.158,0.097,3.748,0.278,4684,2.26],[4,4,2.270,0.180,3.794,0.294,6260,2.15],[4,16,2.194,0.105,3.822,0.286,12536,2.22]];
+const f3 = v => v.toFixed(3);
+const tipRun = (title, r) => tipRows(title, [['real', `${f3(r[2])} ± ${f3(r[3])} s`],['user', f3(r[4]) + ' s'],['sys', f3(r[5]) + ' s'],['CPU', ((r[4] + r[5]) / r[2]).toFixed(2)],['memòria', r[6] + ' KB'],['acceleració S', r[7].toFixed(2)]]);
+const groupBy = (data, key) => [1,2,4].map(H => ({ name:`H = ${H}`, rows:data.filter(r => r[0] === H).map(key) }));
+const timeCfg = { max:5, ticks:[0,1,2,3,4,5], labelW:190, rowH:42, fmt:v => v.toFixed(2) + ' s', tickFmt:t => t + ' s', ref:{ v:SEQ.real, label:'seqüencial 4.88 s' } };
+
+hbar($('#chart-par'), { ...timeCfg, groups:groupBy(PAR, r => ({ label:`N = ${r[1]}`, v:r[2], sd:r[3], color:C.par, note:(r[0] === 2 && r[1] === 1000) ? 'millor' : '', tip:tipRun(`paralelo · H = ${r[0]} · N = ${r[1]}`, r) })) });
+table($('#table-par'), ['H','N','real (s)','desv.','user','sys','MEM (KB)','S'], PAR.map(r => [r[0], r[1], f3(r[2]), f3(r[3]), f3(r[4]), f3(r[5]), r[6], r[7].toFixed(2)]), 6);
+
+hbar($('#chart-pc'), { ...timeCfg, groups:groupBy(PCD, r => ({ label:`B = ${r[1]}`, v:r[2], sd:r[3], color:C.pc, note:(r[0] === 2 && r[1] === 1) ? 'millor' : '', tip:tipRun(`prodcons · H = ${r[0]} · N = 1000 · B = ${r[1]}`, r) })) });
+table($('#table-pc'), ['H','B','real (s)','desv.','user','sys','MEM (KB)','S'], PCD.map(r => [r[0], r[1], f3(r[2]), f3(r[3]), f3(r[4]), f3(r[5]), r[6], r[7].toFixed(2)]), 3);
+
+hbar($('#chart-mem'), { max:12, ticks:[0,4,8,12], labelW:90, rowH:36, barH:20, fmt:v => v.toFixed(1) + ' MB', tickFmt:t => t,
+  groups:[{ rows:PCD.filter(r => r[0] === 2).map(r => ({ label:`B = ${r[1]}`, v:r[6] / 1024, color:C.pc, tip:tipRows(`H = 2 · B = ${r[1]}`, [['memòria màxima', r[6] + ' KB'],['blocs', `B + H + 1 = ${r[1] + 3}`]]) })) }] });
+
+hbar($('#chart-cmp'), { max:5, ticks:[0,1,2,3,4,5], labelW:300, rowH:66, barH:24, fmt:v => v.toFixed(2) + ' s', tickFmt:t => t + ' s',
+  groups:[{ rows:[
+    { label:'secuencial', v:SEQ.real, sd:SEQ.sd, color:C.seq, tip:tipRows('secuencial', [['real', '4.878 ± 0.061 s'],['CPU', '0.62'],['memòria', '1376 KB'],['S', '1.00']]) },
+    { label:'paralelo H2 N1000', v:2.734, sd:0.021, color:C.par, tip:tipRun('paralelo · H = 2 · N = 1000', PAR[6]) },
+    { label:'prodcons H2 N1000 B1', v:2.050, sd:0.060, color:C.pc, tip:tipRun('prodcons · H = 2 · N = 1000 · B = 1', PCD[3]) },
+  ]}] });
+table($('#table-cmp'), ['Versió','real (s)','desv.','CPU','MEM (KB)','S'], [
+  ['secuencial','4.878','0.061','0.62','1376','1.00'], ['paralelo H=2 N=1000','2.734','0.021','1.33','1848','1.78'], ['prodcons H=2 N=1000 B=1','2.050','0.060','1.91','3620','2.38']], 2);
+
+$$('.vt').forEach(b => b.addEventListener('click', e => {
+  const card = b.closest('.card'); card.classList.toggle('tabmode');
+  b.textContent = card.classList.contains('tabmode') ? 'Gràfic' : 'Taula'; b.blur(); e.stopPropagation();
+}));
+
+/* ---------------- Tooltip ---------------- */
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (t && t.dataset.tip) {
+    tip.innerHTML = t.dataset.tip; tip.classList.add('on');
+    const x = Math.min(e.clientX + 18, innerWidth - tip.offsetWidth - 10), y = Math.min(e.clientY + 18, innerHeight - tip.offsetHeight - 10);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  } else tip.classList.remove('on');
+});
+
+/* ---------------- Diapositiva 1: carrils animats ---------------- */
+(function(){
+  const svg = $('#lanes'), ns = 'http://www.w3.org/2000/svg', cols = [C.seq, C.par, C.pc];
+  let html = '';
+  for (let i = 0; i < 9; i++) {
+    const y = 150 + i * 92;
+    html += `<line class="lane" x1="700" y1="${y}" x2="1920" y2="${y}"/>`;
+    for (let p = 0; p < 3; p++) {
+      const dur = 7 + (i * 1.3 + p * 2.1) % 5, del = -((i * 3.7 + p * 4.3) % dur);
+      const w = 40 + ((i + p) % 3) * 30;
+      html += `<rect class="pk" x="${640 - w}" y="${y - 4}" width="${w}" height="8" rx="4" opacity="${0.55 + ((i + p) % 3) * 0.15}" style="fill:${cols[(i + p) % 3]};--dur:${dur}s;--del:${del}s"/>`;
+    }
+  }
+  svg.innerHTML = html;
+})();
+
+/* ---------------- Diapositiva 3: hores d'una fila ---------------- */
+$('#hours').innerHTML = Array.from({ length:24 }, (_, i) => i < 4 ? `<span class="p">1</span>` : `<span>H${String(i + 1).padStart(2, '0')}</span>`).join('');
+
+/* ---------------- Diapositiva 6: cronograma de paralelo ---------------- */
+function simPar(N){
+  const LINES = 24, H = 2, r = 0.35, o = 1.6, p = 1.6, u = 0.35;
+  let next = 0, lockFree = 0, acc = 0;
+  const T = new Array(H).fill(0), done = new Array(H).fill(false), segs = [], blocks = [];
+  while (done.includes(false)) {
+    let t = -1;
+    for (let i = 0; i < H; i++) if (!done[i] && (t < 0 || T[i] < T[t])) t = i;
+    const start = Math.max(T[t], lockFree);
+    if (start > T[t] + 1e-9) segs.push({ t, a:T[t], b:start, k:'x' });
+    const n = Math.min(N, LINES - next);
+    const end = start + o + r * n;
+    segs.push({ t, a:start, b:end, k:'r' }); acc++;
+    lockFree = end;
+    if (n === 0) { done[t] = true; T[t] = end; continue; }
+    blocks.push({ first:next, n, t, at:start }); next += n;
+    let x = end;
+    for (let i = 0; i < n; i++) { segs.push({ t, a:x, b:x + p, k:'f' }); x += p; segs.push({ t, a:x, b:x + u, k:'w' }); x += u; }
+    T[t] = x;
+  }
+  return { segs, blocks, total:Math.max(...T), acc };
+}
+const SIM_A = simPar(1), SIM_B = simPar(6), MAXT = Math.max(SIM_A.total, SIM_B.total);
+function renderGantt(N){
+  const sim = N === 1 ? SIM_A : SIM_B, svg = $('#gantt');
+  const X0 = 110, X1 = 1600, DUR = 4.6, sx = t => X0 + t / MAXT * (X1 - X0), dt = t => t / MAXT * DUR;
+  const cw = (X1 - X0) / 24, laneY = [118, 186], H = 46;
+  let h = `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(255,255,255,.03)"/><line x1="0" y1="0" x2="0" y2="8" stroke="#56607a" stroke-width="3"/></pattern></defs>`;
+  h += `<text class="lbl" x="0" y="${36 + 22}">Fitxer</text>`;
+  for (let i = 0; i < 24; i++) h += `<rect x="${X0 + i * cw + 1}" y="36" width="${cw - 2}" height="34" rx="5" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.08)"/>`;
+  sim.blocks.forEach(b => {
+    const x = X0 + b.first * cw + 1, w = b.n * cw - 2;
+    h += `<g class="cell" style="animation-delay:${dt(b.at).toFixed(3)}s"><rect x="${x}" y="36" width="${w}" height="34" rx="5" fill="${b.t === 0 ? 'rgba(234,238,247,.30)' : 'rgba(234,238,247,.13)'}" stroke="rgba(234,238,247,.5)"/>` +
+      `<text class="sml" x="${x + w / 2}" y="58" text-anchor="middle" style="fill:#eaeef7;font-weight:700">${b.n === 1 ? b.t : 'fil ' + b.t}</text></g>`;
+  });
+  h += `<text class="sml" x="${X1}" y="26" text-anchor="end">cada casella = 1 línia · el número indica quin fil la processa</text>`;
+  laneY.forEach((y, i) => { h += `<text class="lbl" x="0" y="${y + 30}">Fil ${i}</text><rect x="${X0}" y="${y}" width="${X1 - X0}" height="${H}" rx="8" fill="rgba(255,255,255,.025)"/>`; });
+  sim.segs.forEach(s => {
+    const x = sx(s.a), w = Math.max(sx(s.b) - x, 1.2);
+    h += `<rect class="seg seg-${s.k}" x="${x}" y="${laneY[s.t] + (s.k === 'w' ? 6 : 0)}" width="${w}" height="${s.k === 'w' ? H - 12 : H}" rx="${s.k === 'w' ? 1 : 3}" style="animation-duration:${Math.max(dt(s.b - s.a), .01).toFixed(3)}s;animation-delay:${dt(s.a).toFixed(3)}s"/>`;
+  });
+  const xe = sx(sim.total);
+  const D = dt(sim.total).toFixed(3);
+  h += `<line x1="${X0}" y1="252" x2="${X1}" y2="252" stroke="#394257"/><text class="sml" x="${X0}" y="276">temps →</text>`;
+  h += `<g class="cell" style="animation-delay:${D}s"><line x1="${xe}" y1="108" x2="${xe}" y2="258" stroke="#eaeef7" stroke-width="2"/><text class="sml" x="${xe}" y="276" text-anchor="middle" style="fill:#eaeef7;font-weight:700">fi</text></g>`;
+  h += `<line class="phl" x1="${X0}" y1="108" x2="${X0}" y2="258" style="--dx:${(xe - X0).toFixed(1)}px;animation-duration:${D}s,.4s;animation-delay:0s,${D}s"/>`;
+  svg.innerHTML = h;
+  $('#g-acc').textContent = sim.acc;
+  $('#g-tot').textContent = Math.round(sim.total / SIM_A.total * 100) + ' %';
+  $$('#gtog button').forEach(b => b.classList.toggle('on', +b.dataset.n === N));
+}
+$$('#gtog button').forEach(b => b.addEventListener('click', e => { renderGantt(+b.dataset.n); b.blur(); e.stopPropagation(); }));
+
+/* ---------------- Diapositiva 8: búfer circular (B = 6) ---------------- */
+(function(){
+  const cx = 260, cy = 260, r0 = 118, r1 = 196, B = 6, out = 1, count = 3, inn = (out + count) % B;
+  const P = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const rad = d => (d - 90) * Math.PI / 180;
+  let h = `<g><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="16s" repeatCount="indefinite"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2" stroke-dasharray="4 10"/>` +
+    `<path d="M ${cx + 89} ${cy - 6} L ${cx + 103} ${cy - 6} L ${cx + 96} ${cy + 7} Z" fill="rgba(255,255,255,.4)"/></g>`;
+  for (let i = 0; i < B; i++) {
+    const a0 = rad(i * 60 + 2), a1 = rad((i + 1) * 60 - 2);
+    const [x0, y0] = P(r1, a0), [x1, y1] = P(r1, a1), [x2, y2] = P(r0, a1), [x3, y3] = P(r0, a0);
+    const full = ((i - out + B) % B) < count;
+    h += `<path d="M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3} Z" fill="${full ? 'rgba(0,168,136,.55)' : 'rgba(255,255,255,.03)'}" stroke="${full ? '#00a888' : '#46506a'}" stroke-width="2" ${full ? '' : 'stroke-dasharray="6 5"'}/>`;
+    const [tx, ty] = P((r0 + r1) / 2, rad(i * 60 + 30));
+    h += `<text class="stx" x="${tx}" y="${ty + 6}" text-anchor="middle" fill="${full ? '#fff' : '#8a93a8'}">${full ? 'ple' : 'lliure'}</text>`;
+    const [lx, ly] = P(r1 + 26, rad(i * 60 + 30));
+    if (i !== inn && i !== out) h += `<text class="slotlab" x="${lx}" y="${ly + 6}" text-anchor="middle">buf[${i}]</text>`;
+  }
+  [[out, 'out', '▲'], [inn, 'in', '▼']].forEach(([i, name]) => {
+    const a = rad(i * 60 + 30), [ax, ay] = P(r1 + 8, a), [bx, by] = P(r1 + 44, a), [tx, ty] = P(r1 + 62, a);
+    h += `<line x1="${bx}" y1="${by}" x2="${ax}" y2="${ay}" stroke="#fff" stroke-width="3" marker-end="url(#arr)"/>`;
+    h += `<text class="rptr" x="${tx}" y="${ty + 8}" text-anchor="middle">${name}</text>`;
+  });
+  h = `<defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>` + h;
+  h += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" style="font:800 34px var(--mono);fill:#fff">count = ${count}</text>`;
+  h += `<text x="${cx}" y="${cy + 26}" text-anchor="middle" style="font:500 18px var(--sans);fill:#a6afc3">exemple amb B = ${B}</text>`;
+  $('#ring').innerHTML = h;
+})();
+
+/* ---------------- Diapositiva 10: simulació del monitor ---------------- */
+const PCS = (function(){
+  const B = 3, NB = 8, N = 1000, PROC = 4600, STEP = 900;
+  const root = $('#pcsim');
+  const XY = { P:[100, 150], S:[[528, 150], [743, 150], [958, 150]], C:[[1480, 34], [1480, 254]] };
+  root.innerHTML = `
+    <div class="sim-card" style="left:0;top:40px;width:350px;height:330px"><div class="nm">Productor<small>fil principal</small></div><span class="state" id="st-p"></span></div>
+    <div class="monbox"><div class="nm">Monitor<small>mutex + not_empty + not_full</small></div></div>
+    ${XY.S.map((s, i) => `<div class="slot" style="left:${s[0] - 8}px;top:${s[1] - 8}px"><span>buf[${i}]</span></div>`).join('')}
+    <div class="ptr in" id="p-in">in ▼</div><div class="ptr out" id="p-out">▲ out</div>
+    <svg style="position:absolute;left:470px;top:330px;width:720px;height:80px;overflow:visible"><defs><marker id="arr2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f7990"/></marker></defs>
+      <path d="M 590 6 C 590 58, 150 58, 150 14" fill="none" stroke="#6f7990" stroke-width="2" stroke-dasharray="5 6" marker-end="url(#arr2)"/>
+      <text x="370" y="66" text-anchor="middle" style="font:15px var(--mono);fill:#6f7990">circular: (i + 1) % B</text></svg>
+    <div class="flowarrow" style="left:352px;top:190px;width:116px">put →<i></i></div>
+    <div class="flowarrow" style="left:1192px;top:190px;width:96px">→ get<i></i></div>
+    <div class="sim-card" style="left:1290px;top:0;width:390px;height:186px"><div class="nm">Consumidor 0</div><span class="state" id="st-c0"></span></div>
+    <div class="sim-card" style="left:1290px;top:220px;width:390px;height:186px"><div class="nm">Consumidor 1</div><span class="state" id="st-c1"></span></div>
+    ${[0,1,2,3,4,5].map(i => `<div class="blk" id="blk${i}" style="--proc:${PROC}ms"><div class="id"><span>bloc #${i}</span></div><div class="lines"></div><div class="tx"></div><div class="pg"><i></i></div></div>`).join('')}`;
+  let S, timers = [], autoT = null, playing = false;
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); };
+  function reset(){
+    timers.forEach(clearTimeout); timers = [];
+    S = { P:0, buf:[1,2,3], C:[4,5], st:['empty','empty','empty','empty','empty','empty'], lab:['','','','','',''],
+          in:0, out:0, count:0, closed:0, chunk:0, prodFull:false, prod:'idle', cons:['idle','idle'], swaps:0, rr:0, log:[], end:false };
+    log('Estat inicial: <b>B + H + 1 = 6 blocs</b> reservats una sola vegada');
+    root.classList.add('instant'); render(); void root.offsetHeight; root.classList.remove('instant');
+  }
+  function log(m){ S.log.unshift(m); S.log = S.log.slice(0, 2); }
+  function flash(...ids){ ids.forEach(i => { const e = $('#blk' + i); e.classList.add('flash'); later(() => e.classList.remove('flash'), 700); }); }
+  function pos(id){ if (S.P === id) return XY.P; let i = S.buf.indexOf(id); if (i >= 0) return XY.S[i]; return XY.C[S.C.indexOf(id)]; }
+  const range = c => `files ${(c * N + 1).toLocaleString('ca')}–${((c + 1) * N).toLocaleString('ca')}`;
+  function render(){
+    for (let i = 0; i < 6; i++) {
+      const e = $('#blk' + i), [x, y] = pos(i), st = S.st[i];
+      e.style.transform = `translate(${x}px,${y}px)`;
+      e.className = 'blk ' + st + (e.classList.contains('flash') ? ' flash' : '');
+      e.querySelector('.tx').textContent = st === 'empty' ? 'buit' : st === 'done' ? 'processat' : S.lab[i];
+    }
+    $('#p-in').style.left = (XY.S[S.in][0] - 8) + 'px';
+    $('#p-out').style.left = (XY.S[S.out][0] - 8) + 'px';
+    const PS = { idle:['', S.chunk < NB ? 'llest per llegir' : 'tot llegit'], reading:['busy','read_block (fora del mutex)'], waiting:['wait','espera a not_full'], woken:['busy','despertat: torna a comprovar'], finished:['fin','ha tancat el monitor'] };
+    const CS = { idle:['', 'llest per a get'], waiting:['wait','espera not_empty'], woken:['busy','despertat'], proc:['busy','processant'], finished:['fin','get → 0: acaba'] };
+    const sp = PS[S.prod]; $('#st-p').className = 'state ' + sp[0]; $('#st-p').textContent = sp[1];
+    S.cons.forEach((c, j) => { const e = $('#st-c' + j), cs = CS[c]; e.className = 'state ' + cs[0]; e.textContent = cs[1]; });
+    $('#sim-state').textContent = `count=${S.count} in=${S.in} out=${S.out}${S.closed ? ' closed' : ''}`;
+    $('#sim-swaps').textContent = S.swaps * 2;
+    $('#sim-strcpy').textContent = (S.swaps * 0.512).toFixed(1).replace('.', ',') + ' MB';
+    $('#sim-log').innerHTML = S.log.map((m, i) => `<div class="${i ? 'old' : ''}">${m}</div>`).join('');
+    $('#sim-put').disabled = S.prod !== 'idle' || (S.chunk >= NB && !S.prodFull);
+    $('#sim-close').disabled = S.closed || S.chunk < NB || S.prodFull || S.prod !== 'idle';
+    $('#sim-g0').disabled = S.cons[0] !== 'idle';
+    $('#sim-g1').disabled = S.cons[1] !== 'idle';
+    $('#sim-auto').textContent = playing ? '❚❚ Pausa' : '▶ Automàtic';
+  }
+  function produce(){
+    if (S.prod !== 'idle') return false;
+    if (!S.prodFull) {
+      if (S.chunk >= NB) return false;
+      S.st[S.P] = 'full'; S.lab[S.P] = range(S.chunk); S.chunk++; S.prodFull = true; S.prod = 'reading';
+      log(`<b>read_block</b>: el productor omple el bloc #${S.P} amb ${range(S.chunk - 1)} (fora del mutex)`);
+      render(); later(() => { S.prod = 'idle'; tryPut(); }, 650); return true;
+    }
+    tryPut(); return true;
+  }
+  function tryPut(){
+    if (S.count === B) { S.prod = 'waiting'; log('<b>monitor_put</b>: búfer ple → <b>wait(not_full)</b>, el productor dorm'); render(); return; }
+    const i = S.in, old = S.buf[i];
+    S.buf[i] = S.P; S.P = old; S.in = (i + 1) % B; S.count++; S.prodFull = false; S.prod = 'idle'; S.swaps++;
+    flash(S.buf[i], old);
+    log(`<b>monitor_put</b>: buf[${i}] ⇄ productor — el ple entra, el lliure #${old} surt · count=${S.count}`);
+    const j = S.cons.indexOf('waiting');
+    if (j >= 0) { S.cons[j] = 'woken'; later(() => { S.cons[j] = 'idle'; consume(j); }, 700); }
+    render();
+  }
+  function consume(j){
+    if (S.cons[j] !== 'idle') return false;
+    if (S.count === 0 && !S.closed) { S.cons[j] = 'waiting'; log(`<b>monitor_get</b> (C${j}): búfer buit → <b>wait(not_empty)</b>`); render(); return true; }
+    if (S.count === 0) { S.cons[j] = 'finished'; log(`<b>monitor_get</b> (C${j}): tancat i buit → retorna 0, el fil acaba`); render(); checkEnd(); return true; }
+    const i = S.out, old = S.buf[i];
+    S.buf[i] = S.C[j]; S.C[j] = old; S.out = (i + 1) % B; S.count--; S.swaps++;
+    S.st[old] = 'proc'; S.cons[j] = 'proc';
+    flash(old, S.buf[i]);
+    log(`<b>monitor_get</b> (C${j}): buf[${i}] ⇄ C${j} — s'endu el ple #${old}, deixa el processat · count=${S.count}`);
+    if (S.prod === 'waiting') { S.prod = 'woken'; later(() => { S.prod = 'idle'; tryPut(); }, 700); }
+    render();
+    const blk = old;
+    later(() => { S.st[blk] = 'done'; S.cons[j] = 'idle'; render(); }, PROC);
+    return true;
+  }
+  function close(){
+    if (S.closed || S.chunk < NB || S.prodFull) return false;
+    S.closed = 1; S.prod = 'finished';
+    log('<b>monitor_close</b>: closed = 1 + <b>broadcast(not_empty)</b> → es desperten tots els consumidors');
+    S.cons.forEach((c, j) => { if (c === 'waiting') { S.cons[j] = 'woken'; later(() => { S.cons[j] = 'idle'; consume(j); }, 700); } });
+    render(); return true;
+  }
+  function checkEnd(){
+    if (S.prod === 'finished' && S.cons.every(c => c === 'finished') && !S.end) {
+      S.end = true; stop();
+      log('<b>pthread_join × 2</b>: tots els fils han acabat · s\'alliberen els 6 blocs, cadascun una vegada');
+      render();
+    }
+  }
+  function tick(){
+    if (S.end) return;
+    for (let k = 0; k < 3; k++) {
+      const a = (S.rr + k) % 3;
+      let acted = false;
+      if (a === 0) acted = S.prod === 'idle' && (S.chunk < NB || S.prodFull ? produce() : close());
+      else acted = S.cons[a - 1] === 'idle' && consume(a - 1);
+      if (acted) { S.rr = (a + 1) % 3; break; }
+    }
+  }
+  function play(){ stop(); playing = true; autoT = setInterval(tick, STEP); later(tick, 500); render(); }
+  function stop(){ playing = false; clearInterval(autoT); autoT = null; if (S) render(); }
+  const manual = fn => e => { stop(); fn(); e.currentTarget.blur(); e.stopPropagation(); };
+  $('#sim-put').addEventListener('click', manual(produce));
+  $('#sim-g0').addEventListener('click', manual(() => consume(0)));
+  $('#sim-g1').addEventListener('click', manual(() => consume(1)));
+  $('#sim-close').addEventListener('click', manual(close));
+  $('#sim-reset').addEventListener('click', e => { reset(); play(); e.currentTarget.blur(); e.stopPropagation(); });
+  $('#sim-auto').addEventListener('click', e => { if (playing) stop(); else { if (S.end) reset(); play(); } e.currentTarget.blur(); e.stopPropagation(); });
+  reset();
+  return { enter(){ reset(); play(); }, leave(){ stop(); timers.forEach(clearTimeout); timers = []; } };
+})();
+
+/* ---------------- Diapositiva 13: terminal ---------------- */
+const TERM = (function(){
+  const el = $('#term');
+  const script = [
+    ['c', 'make              # -Wall -Wextra -O2: compila sense avisos'],
+    ['c', './secuencial catalogo.csv XVPCA.csv > ref.tsv'],
+    ['c', './paralelo catalogo.csv XVPCA.csv 2 1000 | cmp - ref.tsv && echo IDÈNTICA'],
+    ['o', 'IDÈNTICA'],
+    ['c', './prodcons catalogo.csv XVPCA.csv 2 1000 1 | cmp - ref.tsv && echo IDÈNTICA'],
+    ['o', 'IDÈNTICA'],
+    ['c', './exemple.sh      # verifica i mesura totes les configuracions'],
+  ];
+  let tid = null;
+  function run(){
+    clearTimeout(tid); el.innerHTML = '';
+    let li = 0, ci = 0, cur = null;
+    (function stepT(){
+      if (li >= script.length) { el.insertAdjacentHTML('beforeend', `<span class="pr">$ </span><span class="cursor"></span>`); return; }
+      const [kind, text] = script[li];
+      if (kind === 'o') { el.insertAdjacentHTML('beforeend', `<span class="out">${esc(text)}</span>\n`); li++; tid = setTimeout(stepT, 260); return; }
+      if (!cur) { el.insertAdjacentHTML('beforeend', `<span class="pr">$ </span>`); cur = document.createElement('span'); el.appendChild(cur); ci = 0; }
+      cur.textContent = text.slice(0, ++ci);
+      if (ci >= text.length) { el.appendChild(document.createTextNode('\n')); cur = null; li++; tid = setTimeout(stepT, 380); }
+      else tid = setTimeout(stepT, 16);
+    })();
+  }
+  return { enter: run, leave(){ clearTimeout(tid); } };
+})();
+
+/* ---------------- Navegació ---------------- */
+const hooks = {
+  s6:{ enter(){ renderGantt(1); }, step(n){ renderGantt(n >= 1 ? 6 : 1); } },
+  s10:PCS,
+  s13:TERM,
+};
+let cur = -1;
+const stepsOf = s => $$('.step', s);
+function go(i, shown){
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  const changed = i !== cur;
+  if (changed && cur >= 0) hooks[slides[cur].id]?.leave?.();
+  slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('past', k < i); });
+  const s = slides[i], st = stepsOf(s), n = shown === 'all' ? st.length : (shown || 0);
+  st.forEach((e, k) => e.classList.toggle('on', k < n));
+  s.dataset.shown = n;
+  cur = i;
+  if (changed) hooks[s.id]?.enter?.();
+  if (n) hooks[s.id]?.step?.(n);
+  hud();
+}
+function next(){
+  const s = slides[cur], st = stepsOf(s), n = +s.dataset.shown || 0;
+  if (n < st.length) { st[n].classList.add('on'); s.dataset.shown = n + 1; hooks[s.id]?.step?.(n + 1); }
+  else if (cur < slides.length - 1) go(cur + 1, 0);
+}
+function prev(){
+  const s = slides[cur], n = +s.dataset.shown || 0;
+  if (n > 0) { stepsOf(s)[n - 1].classList.remove('on'); s.dataset.shown = n - 1; hooks[s.id]?.step?.(n - 1); }
+  else if (cur > 0) go(cur - 1, 'all');
+}
+function hud(){
+  const s = slides[cur], sp = s.dataset.speaker;
+  $('#hud-sec').textContent = s.dataset.sec;
+  $('#spk-name').textContent = sp;
+  $('#spk-avs').innerHTML = (sp.includes('Aleix') ? '<span class="av a">AM</span>' : '') + (sp.includes('Marc') ? '<span class="av m">MV</span>' : '');
+  $('#num').textContent = String(cur + 1).padStart(2, '0') + ' / ' + slides.length;
+  $('#prog').style.width = ((cur + 1) / slides.length * 100) + '%';
+  stage.dataset.v = s.dataset.v || 'mix';
+  history.replaceState(null, '', '#' + (cur + 1));
+  if (cur > 0) $('#hint').style.opacity = 0;
+}
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0, 0);
+  else if (k === 'End') go(slides.length - 1, 'all');
+  else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  else if (k === 's' || k === 'S') $('#speaker').classList.toggle('hidden');
+  else if (k === 't' || k === 'T') toggleTimer();
+  else if (k === 'r' || k === 'R') resetTimer();
+});
+$('#bnext').addEventListener('click', e => { next(); e.currentTarget.blur(); });
+$('#bprev').addEventListener('click', e => { prev(); e.currentTarget.blur(); });
+
+/* ---------------- Cronòmetre d'assaig (T) ---------------- */
+const secs = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
+const mmss = v => { v = Math.max(0, Math.round(v)); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); };
+let t0 = null, tOn = false;
+function resetTimer(){ t0 = Date.now() - secs(slides[cur].dataset.t) * 1000; }
+function toggleTimer(){ tOn = !tOn; $('#timer').classList.toggle('on', tOn); if (tOn && t0 === null) resetTimer(); }
+setInterval(() => {
+  if (!tOn) return;
+  const el = (Date.now() - t0) / 1000, s = slides[cur], a = secs(s.dataset.t), b = a + +s.dataset.d;
+  $('#tm-el').textContent = '⏱ ' + mmss(el);
+  $('#tm-tg').textContent = `diapo ${cur + 1}: ${mmss(a)}–${mmss(b)}`;
+  const d = $('#tm-dl');
+  if (el > b) { d.className = 'late'; d.textContent = '+' + mmss(el - b) + ' tard'; }
+  else if (el < a) { d.className = 'early'; d.textContent = mmss(a - el) + ' d\'avançada'; }
+  else { d.className = ''; d.textContent = 'a temps'; }
+}, 250);
+
+const start = parseInt(location.hash.slice(1), 10);
+go(Number.isFinite(start) ? start - 1 : 0, 0);
+})();
+</script>
+</body>
+</html>

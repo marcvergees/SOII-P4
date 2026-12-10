@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage{lmodern}
+\usepackage[top=1.8cm,bottom=1.8cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,tabularx}
+\usepackage{amsmath,bm}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- Colors
+\definecolor{aleix}{HTML}{4F46E5}
+\definecolor{marc}{HTML}{C2255C}
+\definecolor{tots}{HTML}{334155}
+\definecolor{seq}{HTML}{E76624}
+\definecolor{par}{HTML}{338CED}
+\definecolor{pc}{HTML}{00A888}
+\definecolor{suau}{HTML}{F4F6FA}
+
+% ---------------------------------------------------------------- Peu de pàgina
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{black!55}P4 · Programació concurrent · Guió del vídeo}
+\fancyfoot[R]{\sffamily\small\color{black!55}\thepage}
+
+% ---------------------------------------------------------------- Macros del guió
+% Bloc d'una diapositiva: {número}{títol}{qui}{interval}{color}
+\newtcolorbox{diapo}[5]{%
+  enhanced, breakable, colback=white, colframe=#5, boxrule=0.7pt, arc=2mm,
+  left=4mm, right=4mm, top=2.5mm, bottom=2.5mm,
+  colbacktitle=#5, coltitle=white,
+  title={\sffamily\bfseries\large #1\quad #2\hfill\normalsize #3\quad\faClock[regular]\ #4},
+  before skip=3.5mm, after skip=3.5mm}
+
+% Text que diu cada persona (sagnat penjant)
+\newcommand{\qui}[3]{\par\smallskip\noindent\hangindent=1.75cm\hangafter=1%
+  \makebox[1.75cm][l]{\sffamily\bfseries\textcolor{#1}{#2}}#3\par}
+\newcommand{\A}[1]{\qui{aleix}{Aleix}{#1}}
+\newcommand{\M}[1]{\qui{marc}{Marc}{#1}}
+\newcommand{\AM}[1]{\qui{tots}{Tots dos}{#1}}
+
+% Què passa a la pantalla
+\newcommand{\pantalla}[1]{\par\noindent{\small\sffamily\color{black!62}\faDesktop\enspace #1}\par}
+% Moment de prémer la fletxa dreta (fa aparèixer el següent element)
+\newcommand{\av}{\,{\scriptsize\colorbox{black!10}{$\boldsymbol{\rightarrow}$}}\,}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ================================================================ Capçalera
+\begin{tcolorbox}[enhanced, colback=suau, colframe=suau, arc=3mm, left=6mm, right=6mm, top=5mm, bottom=5mm]
+  {\sffamily\small\color{black!55}SISTEMES OPERATIUS II · PRÀCTICA 4 · VÍDEO-PRESENTACIÓ}\par\smallskip
+  {\sffamily\bfseries\Huge Guió de la presentació}\par\medskip
+  {\sffamily\Large Programació concurrent: \textcolor{seq}{secuencial}, \textcolor{par}{paralelo} i \textcolor{pc}{prodcons}}\par\bigskip
+  {\sffamily
+  \textcolor{aleix}{\faUser}\ Aleix Martínez Casamitjana \qquad
+  \textcolor{marc}{\faUser}\ Marc Vergés Santiago \qquad
+  Grup: \fbox{\strut\ [nom del grup]\ }}
+\end{tcolorbox}
+
+\vspace{2mm}
+\begin{tcolorbox}[colback=white, colframe=black!15, arc=2mm, boxrule=0.5pt]
+\sffamily
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+  \textbf{\large 7:45} & \textbf{\large 18} & \textcolor{aleix}{\textbf{\large $\approx$ 4:00}} & \textcolor{marc}{\textbf{\large $\approx$ 3:45}} \\
+  {\small durada objectiu (marge 7–8 min)} & {\small diapositives} & {\small parla l'Aleix (51\,\%)} & {\small parla en Marc (49\,\%)} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\textbf{Com llegir aquest guió.} Cada caixa és una diapositiva, amb el color de qui parla i l'interval de temps previst. El text és per dir-lo amb naturalitat, no per llegir-lo paraula per paraula. La marca \av\ indica quan cal prémer la fletxa dreta perquè aparegui l'element següent de la diapositiva; si no n'hi ha, la fletxa passa a la diapositiva següent.
+
+% ================================================================ Preparació
+\section*{\sffamily Abans de gravar}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Presentació.} Obriu \cod{docs/presentacio/index.html} amb el navegador i premeu \textbf{F} (pantalla completa). Navegació: $\rightarrow$ o espai endavant, $\leftarrow$ enrere. Escriviu el nom del grup a la constant \cod{NOM\_GRUP}, a l'inici de l'\cod{<script>} del fitxer.
+  \item \textbf{Assaig.} La tecla \textbf{T} mostra un cronòmetre amb l'interval previst de cada diapositiva i si aneu tard o d'hora (\textbf{R} el reinicia). Amagueu-lo abans de gravar. La tecla \textbf{S} amaga o mostra l'indicador de qui parla (a dalt a la dreta).
+  \item \textbf{Càmera.} Tots dos heu d'aparèixer i parlar (si no, no hi ha nota). Recomanació: la càmera de qui parla en una cantonada, o totes dues petites.
+  \item \textbf{Demo (diapositiva 13).} Tingueu la MV oberta amb la terminal a mida gran, el codi compilat (\cod{make}), \cod{XVPCA.csv} a \cod{src/} i \cod{ref.tsv} ja generat amb el seqüencial (tarda uns 5\,s). Deixeu les dues comandes a l'historial per no haver d'escriure-les.
+  \item \textbf{Simulació (diapositiva 10).} Arrenca sola en arribar-hi; si cal, el botó \emph{Reinicia} la torna a començar.
+  \item \textbf{Gràfics (diapositives 14--16).} Si hi passeu el ratolí per sobre d'una barra en veureu el detall, i el botó \emph{Taula} mostra les dades en forma de taula.
+\end{itemize}
+
+% ================================================================ Temps
+\section*{\sffamily Repartiment del temps}
+\begin{center}
+\sffamily\small
+\rowcolors{2}{suau}{white}
+\begin{tabularx}{\linewidth}{@{}r X l c c@{}}
+\toprule
+\textbf{\#} & \textbf{Diapositiva} & \textbf{Qui parla} & \textbf{Inici} & \textbf{Durada} \\
+\midrule
+1  & Portada i presentació dels membres            & \textcolor{aleix}{Aleix} + \textcolor{marc}{Marc} & 0:00 & 0:20 \\
+2  & Què explicarem                                & \textcolor{marc}{Marc}   & 0:20 & 0:15 \\
+3  & El problema i on és el cost (Callgrind)       & \textcolor{aleix}{Aleix} & 0:35 & 0:30 \\
+4  & Tres versions, un mateix nucli                & \textcolor{aleix}{Aleix} & 1:05 & 0:20 \\
+5  & \textcolor{par}{paralelo}: estructura general & \textcolor{aleix}{Aleix} & 1:25 & 0:30 \\
+6  & \textcolor{par}{paralelo}: repartiment de les línies & \textcolor{aleix}{Aleix} & 1:55 & 0:25 \\
+7  & \textcolor{par}{paralelo}: seccions crítiques & \textcolor{aleix}{Aleix} & 2:20 & 0:30 \\
+8  & \textcolor{pc}{prodcons}: búfer circular      & \textcolor{marc}{Marc}   & 2:50 & 0:30 \\
+9  & \textcolor{pc}{prodcons}: productor i consumidors & \textcolor{marc}{Marc} & 3:20 & 0:30 \\
+10 & \textcolor{pc}{prodcons}: swap de punters     & \textcolor{marc}{Marc}   & 3:50 & 0:25 \\
+11 & \textcolor{pc}{prodcons}: final i terminació neta & \textcolor{marc}{Marc} & 4:15 & 0:30 \\
+12 & Proves de correcció                           & \textcolor{aleix}{Aleix} & 4:45 & 0:25 \\
+13 & Execució real a la MV (demo)                  & \textcolor{aleix}{Aleix} & 5:10 & 0:25 \\
+14 & Resultats de \textcolor{par}{paralelo}        & \textcolor{marc}{Marc}   & 5:35 & 0:25 \\
+15 & Resultats de \textcolor{pc}{prodcons}         & \textcolor{marc}{Marc}   & 6:00 & 0:25 \\
+16 & Comparació i elecció de H, N i B              & \textcolor{marc}{Marc}   & 6:25 & 0:25 \\
+17 & Anàlisi crítica                               & \textcolor{aleix}{Aleix} & 6:50 & 0:35 \\
+18 & Conclusions, millores i comiat                & \textcolor{marc}{Marc} + \textcolor{aleix}{Aleix} & 7:25 & 0:20 \\
+\midrule
+   & \textbf{Total}                                &                          &      & \textbf{7:45} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ Guió
+\section*{\sffamily Guió}
+
+% ---------------------------------------------------------------- 1
+\begin{diapo}{1}{Portada}{Aleix i Marc}{0:00–0:20}{tots}
+\pantalla{Portada amb els noms. Tots dos a càmera.}
+\A{Hola! Som el grup [nom del grup]. Jo soc l'Aleix Martínez Casamitjana\ldots}
+\M{\ldots i jo, en Marc Vergés Santiago.}
+\A{Us presentem la pràctica 4 de Sistemes Operatius II: un analitzador de la qualitat de l'aire de Catalunya en tres versions: seqüencial, paral·lela amb mutex i productor--consumidor amb monitors.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 2
+\begin{diapo}{2}{Què explicarem}{Marc}{0:20–0:35}{marc}
+\pantalla{Agenda de cinc punts; al costat de cada un, qui l'explica.}
+\M{Primer veurem quin és el problema i on és el cost. Després, l'Aleix explicarà la versió paral·lela i jo, la de productor--consumidor. Per acabar, mostrarem les proves i el rendiment, i farem una anàlisi crítica de la nostra solució.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 3
+\begin{diapo}{3}{El problema i on és el cost}{Aleix}{0:35–1:05}{aleix}
+\pantalla{Esquerra: una fila del fitxer i el registre que actualitza. Dreta: perfil de Callgrind. \av\ fa aparèixer la conclusió (caixa blava).}
+\A{Cada fila del fitxer de mesures té un ID, una data i 24 valors horaris, alguns buits. Per a cada ID calculem el mínim i el màxim, amb data i hora, i quantes mesures hi ha presents i absents, sobre més de 3,6 milions de files. \av\ Abans de paral·lelitzar, vam perfilar el seqüencial amb Callgrind: el 76\,\% de les instruccions és l'anàlisi de les línies. Com que aquesta part no comparteix res, la farem sempre fora dels mutex.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 4
+\begin{diapo}{4}{Tres versions, un mateix nucli}{Aleix}{1:05–1:25}{aleix}
+\pantalla{Diagrama de mòduls per capes: a dalt els tres \cod{main}, a baix els mòduls comuns.}
+\A{Les tres versions comparteixen el mateix nucli: el catàleg, l'anàlisi d'una línia i l'actualització d'un registre. Com que els IDs del catàleg són consecutius, el registre d'un ID és directament \cod{registres[id]}. Les versions concurrents només hi afegeixen blocs, resultats compartits i, segons la versió, el lector o el monitor.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 5
+\begin{diapo}{5}{paralelo: estructura general}{Aleix}{1:25–1:55}{aleix}
+\pantalla{Esquerra: passos del fil principal. Dreta: codi real de \cod{thread\_exec} amb els passos 1--4 marcats.}
+\A{A \cod{paralelo}, el fil principal carrega el catàleg, obre el fitxer i en descarta la capçalera. Després crea dos objectes compartits: el \cod{Reader}, amb el fitxer i el mutex de lectura, i el \cod{Results}, amb els registres i el mutex de resultats. Llavors crea H fils, cadascun amb els seus arguments, que repeteixen: llegir un bloc, analitzar-lo, actualitzar els resultats i reutilitzar el bloc. Al final, el principal fa el \emph{join} i imprimeix la taula.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 6
+\begin{diapo}{6}{paralelo: repartiment de les línies}{Aleix}{1:55–2:20}{aleix}
+\pantalla{Cronograma animat amb 2 fils i N petit. \av\ el canvia a N gran: menys entrades al mutex i acaba abans.}
+\A{Les línies es reparteixen en blocs de fins a N línies consecutives, de forma dinàmica: el fil que acaba un bloc en demana un altre, i així la càrrega queda equilibrada. Cada bloc es llegeix amb una sola entrada al mutex, perquè cada \cod{fgets} és atòmic, però la seqüència de crides no. \av\ I amb N gran hi ha moltes menys entrades al mutex i, per tant, menys esperes.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 7
+\begin{diapo}{7}{paralelo: seccions crítiques}{Aleix}{2:20–2:50}{aleix}
+\pantalla{Codi real de \cod{reader\_get\_block}, \cod{process\_block} i \cod{results\_update} amb les seccions crítiques ressaltades.}
+\A{Aquí teniu les dues seccions crítiques. La de lectura, en groc, només copia línies al bloc privat. L'anàlisi, en blau, es fa sense cap mutex, sobre una \cod{Measure} local. I la de resultats, en rosa, aplica les 24 hores d'una fila d'un sol cop. Com que el bloc es llegeix sencer abans de processar-lo, cap fil no té mai els dos mutex alhora, i per tant no hi pot haver interbloqueig. I tot sense semàfors ni espera activa.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 8
+\begin{diapo}{8}{prodcons: disseny del búfer circular}{Marc}{2:50–3:20}{marc}
+\pantalla{Esquerra: estructures \cod{Block} i \cod{Monitor}. Dreta: anell del búfer amb \cod{in}, \cod{out} i \cod{count}, i els invariants.}
+\M{A \cod{prodcons}, el fil principal és l'únic productor i hi ha H consumidors. Es comuniquen amb un monitor: un búfer circular de B punters a bloc, amb els índexs \cod{in} i \cod{out}, l'ocupació \cod{count} i l'indicador \cod{closed}, protegits per un mutex i dues variables de condició. El nostre \cod{Block} fa el paper de la \cod{cell} de l'enunciat: fins a N línies de 512 bytes. I l'invariant clau: cada posició del búfer conté sempre un bloc.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 9
+\begin{diapo}{9}{prodcons: productor i consumidors}{Marc}{3:20–3:50}{marc}
+\pantalla{Codi real de \cod{monitor\_put} i \cod{monitor\_get}, amb les esperes i l'intercanvi ressaltats.}
+\M{El productor llegeix el bloc fora del mutex i crida \cod{monitor\_put}, que espera a \cod{not\_full} mentre el búfer és ple. Cada consumidor crida \cod{monitor\_get}, que espera a \cod{not\_empty} mentre és buit i no s'ha tancat, i processa el bloc fora del monitor. Esperem dins d'un \emph{while} i no d'un \emph{if}, perquè en despertar un altre consumidor pot haver-se endut el bloc. I n'hi ha prou amb \emph{signal}: cada inserció aporta un sol bloc.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 10
+\begin{diapo}{10}{prodcons: swap de punters en lloc de strcpy}{Marc}{3:50–4:15}{marc}
+\pantalla{Simulació animada del monitor (B = 3, H = 2): els blocs es mouen entre propietaris i el comptador de bytes copiats es queda a 0. Al llarg de la simulació també es veu el productor esperant a \cod{not\_full}, el \cod{close} amb \emph{broadcast} i el final dels consumidors (dura uns 25\,s).}
+\M{Per no copiar línies, només intercanviem punters. A la simulació es veu: el productor entrega el bloc ple i s'endu el lliure de la posició \cod{in}; el consumidor entrega el bloc ja processat i s'endu el ple. En total hi ha B+H+1 blocs, i cadascun té sempre un sol propietari. Amb \cod{strcpy} copiaríem mig megabyte per bloc dins la secció crítica.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 11
+\begin{diapo}{11}{prodcons: senyal de final i terminació neta}{Marc}{4:15–4:45}{marc}
+\pantalla{Codi del productor, \cod{monitor\_close} i \cod{consumer\_exec}. Dreta: els cinc passos del final i els resultats de Memcheck i Helgrind.}
+\M{Quan el productor acaba el fitxer, crida \cod{monitor\_close}: posa \cod{closed} a 1 i fa un \emph{broadcast}, perquè s'han de despertar tots els consumidors, no només un. Cada consumidor buida els blocs pendents i, quan el búfer és tancat i buit, \cod{monitor\_get} retorna 0 i el fil acaba. Si un consumidor troba un error, deixa de processar però continua consumint, perquè el productor no es quedi bloquejat. Finalment, el \emph{join} de tots, i cada bloc s'allibera un sol cop.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 12
+\begin{diapo}{12}{Proves de correcció}{Aleix}{4:45–5:10}{aleix}
+\pantalla{Sis targetes amb les verificacions.}
+\A{Per validar-ho, abans de cada mesura comparem amb \cod{cmp} la sortida amb la del seqüencial, i les 19 configuracions són idèntiques. A més, presents més absents sumen exactament 24 vegades el nombre de files; els empats donen sempre el mateix resultat, perquè el criteri és un ordre total; i Memcheck i Helgrind no detecten cap error ni cap fuita.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 13
+\begin{diapo}{13}{Execució real a la màquina virtual}{Aleix}{5:10–5:35}{aleix}
+\pantalla{La diapositiva escriu les comandes sola. \textbf{Canvieu a la terminal de la MV} i executeu (amb \cod{ref.tsv} ja generat):\\
+\hspace*{1.6em}\cod{time ./paralelo catalogo.csv XVPCA.csv 2 1000 | cmp - ref.tsv \&\& echo IDÈNTICA}\\
+\hspace*{1.6em}\cod{time ./prodcons catalogo.csv XVPCA.csv 2 1000 1 | cmp - ref.tsv \&\& echo IDÈNTICA}\\
+Torneu a la presentació per a la diapositiva següent.}
+\A{Ho veiem a la màquina virtual. Ja tenim el codi compilat i la referència del seqüencial generada. Executem \cod{paralelo} amb 2 fils i N igual a 1000\ldots\ la sortida és idèntica. I \cod{prodcons} amb 2 consumidors i B igual a 1\ldots\ també idèntica, i més ràpid. De mitjana, passem de 4,9 segons a 2,7 i a 2,05.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 14
+\begin{diapo}{14}{Resultats de paralelo}{Marc}{5:35–6:00}{marc}
+\pantalla{Gràfic de barres per H i N amb la desviació i la línia del seqüencial.}
+\M{Amb \cod{paralelo}, un sol fil triga el mateix que el seqüencial: un mutex sense competència no costa res. Amb 2 fils, passar de N 1 a N 1000 baixa de 3,98 a 2,73 segons, i el temps de sistema cau de 0,47 a 0,17: era la competència pel mutex. I 4 fils no milloren 2, perquè la màquina només té 2 CPU.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 15
+\begin{diapo}{15}{Resultats de prodcons}{Marc}{6:00–6:25}{marc}
+\pantalla{Gràfic de temps per H i B, i gràfic de memòria per a H = 2.}
+\M{A \cod{prodcons} hem fixat N a 1000. Aquí B pràcticament no influeix: les diferències són dins de la desviació. En canvi, cada bloc més ocupa mig megabyte, i amb B 16 gastem tres vegades més memòria sense guanyar temps. El búfer només absorbeix diferències de velocitat; el ritme el marca l'etapa més lenta, que aquí són les CPU.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 16
+\begin{diapo}{16}{Comparació i elecció de H, N i B}{Marc}{6:25–6:50}{marc}
+\pantalla{Les tres versions, la CPU utilitzada i l'acceleració. \av\ mostra l'elecció final.}
+\M{Comparant les tres, \cod{prodcons} és la més ràpida, amb una acceleració de 2,38: més de 2 amb només 2 CPU. És possible perquè el seqüencial només aprofita 0,62 CPU, ja que espera la lectura; en canvi, a \cod{prodcons} el productor llegeix mentre els consumidors calculen, i arribem a 1,9 CPU. \av\ Per això triem \cod{prodcons} amb H 2, N 1000 i B 1.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 17
+\begin{diapo}{17}{Anàlisi crítica}{Aleix}{6:50–7:25}{aleix}
+\pantalla{Tres columnes: avantatges, limitacions i dificultats amb la seva solució.}
+\A{Fent balanç: com a punts forts, la sortida és idèntica i determinista, les seccions crítiques són mínimes, no copiem cap línia i acabem sense fuites. Com a limitacions, el mutex de resultats s'agafa un cop per fila, 3,6 milions de vegades; la lectura continua sent seqüencial; i a les versions concurrents els errors no indiquen la línia. Les dificultats més grans van ser les línies massa llargues dins d'un bloc, no bloquejar el productor quan hi ha un error i alliberar blocs que van canviant de propietari.}
+\end{diapo}
+
+% ---------------------------------------------------------------- 18
+\begin{diapo}{18}{Conclusions i comiat}{Marc i Aleix}{7:25–7:45}{tots}
+\pantalla{Tres idees clau i les millores possibles. \av\ mostra el «Gràcies!». Tots dos a càmera.}
+\M{En resum, hem après que la concurrència no és gratis: cal mesurar, fer seccions crítiques curtes i solapar la lectura i el càlcul. Com a millora, cada fil podria acumular resultats parcials i fusionar-los després del \emph{join}, sense cap mutex al camí calent. \av}
+\AM{Moltes gràcies!}
+\end{diapo}
+
+% ================================================================ Annexos
+\section*{\sffamily Si aneu justos de temps}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Diapositiva 4} es pot reduir a la primera frase (el diagrama s'explica sol): estalvia uns 10\,s.
+  \item \textbf{Diapositiva 13}: si la terminal tarda, n'hi ha prou d'executar només \cod{prodcons} i citar el temps de \cod{paralelo} de la taula.
+  \item \textbf{Diapositiva 17}: es pot ometre la frase de les dificultats si ja s'han mencionat abans (línies llargues a la 6, errors a l'11).
+\end{itemize}
+
+\section*{\sffamily Correspondència amb els requisits de l'enunciat}
+\begin{center}
+\sffamily\small
+\rowcolors{2}{suau}{white}
+\begin{tabularx}{\linewidth}{@{}l X c@{}}
+\toprule
+\textbf{Requisit} & \textbf{On es cobreix} & \textbf{Diapo.} \\
+\midrule
+1.1 Presentació & Nom del grup i dels membres; resum del que s'explicarà & 1--2 \\
+1.2 Paral·lel amb monitors & Estructura general; repartiment de les línies; \cod{Reader} i \cod{Results} i què protegeixen; seccions crítiques; decisions (bloc sencer en una entrada, mai dos mutex) & 4--7 \\
+1.3 Productor--consumidor & Búfer circular (\cod{Block} = \cod{cell}, N, B); rols; monitor i variables de condició; senyal de final; swap en lloc de \cod{strcpy} & 8--11 \\
+1.4 Anàlisi crítica & Què hem après; avantatges i inconvenients; elecció de N, B i H; dificultats; comparació de les tres versions; eficiència & 14--18 \\
+1.5 Proves i resultats & Execucions amb diverses configuracions; temps; sortida idèntica a totes les versions & 12--16 \\
+Criteri: semàfors & L'enunciat demana mutex i variables de condició, sense semàfors ni espera activa: es diu explícitament & 7, 9 \\
+Criteri: terminació neta & \cod{broadcast}, retorn 0 de \cod{monitor\_get}, \cod{pthread\_join} i alliberament dels B + H + 1 blocs & 11 \\
+Criteri: temps & 7:45 previstos; repartiment 51\,\% / 49\,\% & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
